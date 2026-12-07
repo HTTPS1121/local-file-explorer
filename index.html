@@ -1271,11 +1271,6 @@ function oldExportItems(scope, settings) {
   return { items, error: null };
 }
 
-function oldExportFrameWidth(settings) {
-  const w = settings.widths;
-  return Math.max(752, w.name + w.size + w.duration + settings.borderWidth * 2);
-}
-
 function oldExportStyles(settings) {
   const w = settings.widths;
   return `/* העתק נאמן של עיצוב .content-section מהפרויקט הישן */
