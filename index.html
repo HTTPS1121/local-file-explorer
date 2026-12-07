@@ -198,12 +198,19 @@
     unicode-bidi: isolate;
     direction: ltr;
   }
-  .name-cell bdi.nm, .card .meta .nm, .crumbs button bdi {
+  bdi.bdi-auto, .bdi-auto {
+    unicode-bidi: isolate;
+  }
+  .name-cell bdi.nm, .card .meta .nm, .crumbs button bdi, .lb-title {
     display: block; max-width: 100%;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    text-align: right;
+    text-align: start;
   }
-  .col-size, .col-date, .col-type, .card .meta .sub, .lb-title-wrap { text-align: left; }
+  .list th.col-size, .list th.col-date, .list td.col-size, .list td.col-date {
+    text-align: end;
+  }
+  .list .col-size bdi, .list .col-date bdi { display: inline-block; }
+  .card .meta .sub, .lb-info { text-align: end; }
   #folderStatsPanel .stat-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2em; }
 
   /* welcome - workspace sheet, no hero */
@@ -284,7 +291,7 @@
   .list { width: 100%; border-collapse: collapse; min-width: 520px; }
   .list th {
     position: sticky; top: 0; z-index: 1;
-    text-align: right; font-size: var(--sz-sm); font-weight: 600;
+    text-align: start; font-size: var(--sz-sm); font-weight: 600;
     color: var(--muted); background: var(--surface-2);
     padding: 10px 14px; border-bottom: 1px solid var(--line);
     cursor: pointer; user-select: none;
@@ -327,7 +334,7 @@
     color: #fff;
   }
   .card .meta { padding: 10px 10px 12px; }
-  .card .meta .nm { font-size: var(--sz-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+  .card .meta .nm { font-size: var(--sz-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
   .card .meta .sub { font-size: var(--sz-sm); color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
   .card.dir .pic { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
 
@@ -349,7 +356,7 @@
     background: rgba(0, 0, 0, 0.28);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .lb-top .lb-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; font-weight: 600; }
+  .lb-top .lb-title { flex: 1; min-width: 0; font-weight: 600; }
   .lb-top .lb-info { color: #9aa0a6; font-size: var(--sz-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .lb-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 64px; }
   .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
@@ -718,11 +725,21 @@ const el = (tag, props = {}, ...children) => {
   return e;
 };
 
-/** ערכים עם ספרות/לטינית ברורות בתוך ממשק RTL */
+/** גדלים ותאריכים בלבד — כיוון LTR קבוע */
 function ltrIsolate(text, className = 'ltr-isolate') {
   if (text == null || text === '') return document.createTextNode('');
   const b = document.createElement('bdi');
   b.dir = 'ltr';
+  b.className = className;
+  b.textContent = String(text);
+  return b;
+}
+
+/** שמות קבצים, תיקיות ופירורים — bidi אוטומטי */
+function bdiAuto(text, className = 'bdi-auto') {
+  if (text == null || text === '') return document.createTextNode('');
+  const b = document.createElement('bdi');
+  b.dir = 'auto';
   b.className = className;
   b.textContent = String(text);
   return b;
@@ -1118,7 +1135,7 @@ function renderCrumbs() {
   const parts = [state.root.name, ...state.path];
   parts.forEach((name, i) => {
     if (i > 0) c.append(el('span', { class: 'sep', text: '‹' }));
-    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, ltrIsolate(name));
+    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, bdiAuto(name));
     if (i === 0) b.prepend(uiIcon('folder'));
     c.append(b);
   });
@@ -1165,7 +1182,7 @@ function renderSubdirs() {
   const dirs = state.entries.filter((e) => e.isDir).sort((a, b) => a.name.localeCompare(b.name, 'he', { numeric: true }));
   for (const d of dirs) {
     box.append(el('div', { class: 'dir-item', title: d.name, onclick: () => navigateTo([...state.path, d.name]) },
-      uiIcon('folder'), el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0' }, ltrIsolate(d.name))));
+      uiIcon('folder'), el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0' }, bdiAuto(d.name))));
   }
   if (!dirs.length && state.path.length === 0) box.append(el('div', { class: 'empty-small', text: 'אין תיקיות משנה' }));
 }
@@ -1184,7 +1201,7 @@ async function renderRecent() {
       const item = el('div', { class: 'recent-item' },
         uiIcon('folderOpen'),
         el('span', { class: 'r-name', title: 'פתיחה מחדש', onclick: () => openRecent(r) },
-          ltrIsolate(r.name),
+          bdiAuto(r.name),
           el('span', { class: 'r-date' }, ltrIsolate(formatDate(r.lastUsed)))),
         el('button', { class: 'r-del', title: 'הסרה מהרשימה', onclick: (ev) => { ev.stopPropagation(); forgetRecent(r.id); }, type: 'button' }, uiIcon('close')));
       if (r.id === state.rootId) item.append(el('span', { class: 'recent-open', text: 'פתוחה' }));
@@ -1242,7 +1259,7 @@ function handleRowClick(ev, e, index, list) {
 
 function appendListRow(tbody, e, index, list) {
   const iconBox = fileTypeIcon(e.kind);
-  const nm = ltrIsolate(e.name, 'ltr-isolate nm' + (e.isDir ? ' dir-name' : ''));
+  const nm = bdiAuto(e.name, 'bdi-auto nm' + (e.isDir ? ' dir-name' : ''));
   nm.title = e.name;
   const nameCell = el('div', { class: 'name-cell' }, iconBox, nm);
   if (e.kind === 'image' && canThumb(e.name)) iconBox.replaceWith(el('img', { class: 'thumb-sm', alt: '', dataset: { thumb: '1' }, loading: 'lazy' }));
@@ -1313,7 +1330,7 @@ function renderGallery(list) {
       metaSub.append(ltrIsolate(formatDate(e.mtime)));
     }
     const card = el('div', { class: 'card' + (e.isDir ? ' dir' : ''), onclick: () => openEntry(e), title: e.name },
-      pic, el('div', { class: 'meta' }, el('div', { class: 'nm' }, ltrIsolate(e.name)), metaSub));
+      pic, el('div', { class: 'meta' }, el('div', { class: 'nm' }, bdiAuto(e.name)), metaSub));
     card._entry = e;
     g.append(card);
   }
@@ -1380,7 +1397,7 @@ async function showPreview() {
   if (!e) return;
   const ov = $('#overlay');
   ov.hidden = false;
-  $('#lbTitle').replaceChildren(ltrIsolate(e.name));
+  $('#lbTitle').replaceChildren(bdiAuto(e.name));
   const info = $('#lbInfo');
   info.replaceChildren();
   info.append(ltrIsolate(formatSize(e.size)));
