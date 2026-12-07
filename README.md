@@ -8,6 +8,8 @@
 
 ייצוא ברירת המחדל הוא טבלת תיעוד כמו בפרויקט הישן: HTML עצמאי, או PNG / JPG, או העתקת קוד HTML ללוח. בדיאלוג הייצוא יש תצוגה מקדימה חיה.
 
+עיצוב הממשק מבוסס על מיומנות [gemini-frontend-design](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) מ DemoLab: פורמט כלי עבודה ישיר, היררכיית טיפוגרפיה מצומצמת, צבע מכוון, בקרים מחולקים (segmented), בלי עומס דקורטיבי.
+
 ### קיצורים
 
 | קיצור | פעולה |
@@ -25,7 +27,7 @@
 
 - `index.html` האתר
 - `docs/compare/` השוואת ייצוא ישן/חדש
-- `docs/ui-*.png` צילומי מסך של הממשק
+- `docs/ui-*.png` צילומי מסך (ברוכים הבאים, רשימה, גלריה, ייצוא, מצב כהה, רוחב צר)
 - `docs/IDEAS.md` רעיונות לעתיד
 - `tests/` בדיקות Playwright
 - `research/old-render/` רינדור רכיב הייצוא הישן להשוואה

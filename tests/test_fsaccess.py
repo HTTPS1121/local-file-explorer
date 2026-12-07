@@ -1,6 +1,13 @@
-import asyncio, os, base64, json
+import asyncio, os, base64, json, functools, http.server, threading
 from playwright.async_api import async_playwright
 BASE = '/workspace'
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+try:
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 18765), functools.partial(H, directory=BASE))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+except OSError:
+    pass
 TESTDIR = BASE + '/test-data/תיקיית בדיקה'
 errors, results = [], []
 def check(name, cond, extra=''):
@@ -38,7 +45,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1400, 'height': 900})
         page = await ctx.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
-        await page.goto('http://localhost:18765/index.html')
+        await page.goto('http://127.0.0.1:18765/index.html')
         await page.evaluate("() => { indexedDB.deleteDatabase('local-file-explorer'); }")
         await page.reload()
         await page.evaluate(SETUP_OPFS, files)

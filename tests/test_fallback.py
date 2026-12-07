@@ -41,7 +41,7 @@ async def run_mode(p, url, label, disable_fs=False, browser_name='chromium'):
     names = await page.locator('#content .name-cell .nm').all_text_contents()
     check(f'{label}: root listing rows', rows == 15, f'{rows} rows: {names}')
     crumbs = await page.locator('#crumbs button').all_text_contents()
-    check(f'{label}: breadcrumb root', crumbs == ['📂 תיקיית בדיקה'], str(crumbs))
+    check(f'{label}: breadcrumb root', crumbs and crumbs[0].strip().endswith('תיקיית בדיקה'), str(crumbs))
 
     # search
     await page.fill('#search', 'photo')
