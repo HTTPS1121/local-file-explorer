@@ -54,7 +54,7 @@ async def main():
         await page.wait_for_timeout(800)
         names = await page.locator('#content .name-cell .nm').all_text_contents()
         check('fs-access: root listing via showDirectoryPicker', len(names) == 15, f'{len(names)}: {names}')
-        recent = await page.locator('#recent .recent-item .r-name > span:first-child').all_text_contents()
+        recent = await page.locator('#recent .recent-item .r-name > bdi').all_text_contents()
         check('fs-access: folder saved to recent (IndexedDB)', recent == ['תיקיית בדיקה'], str(recent))
 
         # subfolder navigation
