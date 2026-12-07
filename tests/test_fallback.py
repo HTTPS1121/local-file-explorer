@@ -1,7 +1,7 @@
 import asyncio, os, sys, functools, http.server, threading, json
 from playwright.async_api import async_playwright
 
-BASE = '/workspace/local-file-explorer'
+BASE = '/workspace'
 TESTDIR = BASE + '/test-data/תיקיית בדיקה'
 DL = BASE + '/tests/downloads'
 os.makedirs(DL, exist_ok=True)

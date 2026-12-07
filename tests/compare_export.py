@@ -1,6 +1,13 @@
-import asyncio, os
+import asyncio, os, functools, http.server, threading
 from playwright.async_api import async_playwright
-BASE='/workspace/local-file-explorer'; D=BASE+'/compare-data/Demo'
+BASE='/workspace'; D=BASE+'/compare-data/Demo'
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+try:
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 18765), functools.partial(H, directory=BASE))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+except OSError:
+    pass
 async def export(page, scope='all'):
     await page.click('#btnExport'); await page.wait_for_selector('#exportOverlay:not([hidden])')
     await page.check(f'input[name="expScope"][value="{scope}"]')
@@ -25,7 +32,7 @@ async def main():
             p2 = await ctx.new_page(); p2.on('pageerror', lambda e: errs.append('export:'+str(e)))
             await p2.set_viewport_size({'width': 1920, 'height': 1080})
             await p2.goto('file://' + out); await p2.wait_for_timeout(600)
-            await p2.locator('.content-section').screenshot(path=f'{BASE}/{dst}', )
+            await p2.locator('.content-section').screenshot(path=f'{BASE}/docs/compare/{dst}')
             await p2.close()
         print('errors', errs)
         await b.close()

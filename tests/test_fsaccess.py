@@ -1,6 +1,6 @@
 import asyncio, os, base64, json
 from playwright.async_api import async_playwright
-BASE = '/workspace/local-file-explorer'
+BASE = '/workspace'
 TESTDIR = BASE + '/test-data/תיקיית בדיקה'
 errors, results = [], []
 def check(name, cond, extra=''):
