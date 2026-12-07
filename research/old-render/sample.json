@@ -1,0 +1,44 @@
+[
+ {
+  "name": "01 - פתיחה (גרסה חדשה).mp3",
+  "isDirectory": false,
+  "size": 3985283,
+  "type": "audio/mpeg",
+  "duration": 249
+ },
+ {
+  "name": "02 - שיעור ראשון - ברכות.mp3",
+  "isDirectory": false,
+  "size": 10082263,
+  "type": "audio/mpeg",
+  "duration": 252
+ },
+ {
+  "name": "03 - סרטון הסבר.mp4",
+  "isDirectory": false,
+  "size": 3631745,
+  "type": "video/mp4",
+  "duration": 252
+ },
+ {
+  "name": "Example.txt",
+  "isDirectory": false,
+  "size": 0,
+  "type": "text/plain",
+  "duration": null
+ },
+ {
+  "name": "סיכום - פרק א (חלק 2).pdf",
+  "isDirectory": false,
+  "size": 443000,
+  "type": "application/pdf",
+  "duration": null
+ },
+ {
+  "name": "תת תיקייה",
+  "isDirectory": true,
+  "size": 0,
+  "type": null,
+  "duration": null
+ }
+]

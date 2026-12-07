@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סייר קבצים מקומי</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 14a6 6 0 0 1 6-6h14l6 7h20a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z' fill='%232962ff'/%3E%3Cpath d='M6 24h52v26a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z' fill='%2300c4b4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #2962ff;
+    --secondary: #00c4b4;
+    --text: #2c3e50;
+    --muted: #64748b;
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --hover: #f1f5f9;
+    --danger: #dc2626;
+    --shadow-sm: 0 2px 4px rgba(0,0,0,.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+    --shadow-lg: 0 12px 30px rgba(0,0,0,.15);
+    --gradient: linear-gradient(135deg, var(--primary), #1e88e5);
+    --radius: 12px;
+    font-family: "Segoe UI", "Assistant", "Rubik", Arial, "Noto Sans Hebrew", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); direction: rtl; font-size: 15px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; margin-inline-end: 8px; }
+  .brand svg { width: 28px; height: 28px; }
+  .spacer { flex: 1; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+    background: var(--panel); border-radius: 9px; padding: 7px 13px; transition: .15s;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: #cbd5e1; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--gradient); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.07); background: var(--gradient); }
+  .btn.icon { padding: 7px 9px; }
+  .btn.active { background: #e8efff; border-color: #bcd0ff; color: var(--primary); }
+  .search { position: relative; }
+  .search input {
+    width: 240px; padding: 8px 34px 8px 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff;
+  }
+  .search input:focus { outline: 2px solid #bcd0ff; border-color: var(--primary); }
+  .search .s-ico { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
+
+  /* ---------- layout ---------- */
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 62px); }
+  .sidebar { background: var(--panel); border-inline-end: 1px solid var(--border); padding: 14px; overflow: auto; }
+  .sidebar h3 { margin: 4px 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .sidebar section + section { margin-top: 22px; }
+  .main { padding: 14px 18px 40px; min-width: 0; }
+
+  .crumbbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 4px 8px; flex: 1; min-width: 200px; }
+  .crumbs button { border: 0; background: transparent; padding: 4px 8px; border-radius: 6px; color: var(--primary); }
+  .crumbs button:hover { background: var(--hover); }
+  .crumbs button.current { color: var(--text); font-weight: 700; }
+  .crumbs .sep { color: #94a3b8; }
+  .stats { color: var(--muted); font-size: 13px; }
+
+  /* ---------- welcome ---------- */
+  .welcome { max-width: 760px; margin: 50px auto; background: var(--panel); border-radius: 18px; padding: 40px; box-shadow: var(--shadow-lg); text-align: center; }
+  .welcome h1 { margin: 12px 0 8px; font-size: 30px; }
+  .welcome p { color: var(--muted); line-height: 1.7; margin: 6px 0; }
+  .welcome .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .welcome .btn { padding: 11px 20px; font-size: 16px; }
+  .notice { margin-top: 22px; background: #fff8e6; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 14px; text-align: right; font-size: 14px; color: #7c5a00; }
+
+  /* ---------- recent ---------- */
+  .recent-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; }
+  .recent-item:hover { background: var(--hover); border-color: var(--border); }
+  .recent-item .r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .recent-item .r-date { font-size: 11px; color: var(--muted); display: block; }
+  .recent-item .r-del { border: 0; background: transparent; color: #94a3b8; padding: 2px 6px; border-radius: 6px; }
+  .recent-item .r-del:hover { color: var(--danger); background: #fee2e2; }
+  .empty-small { color: #94a3b8; font-size: 13px; padding: 6px 4px; }
+
+  .dir-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+  .dir-item:hover { background: var(--hover); }
+
+  /* ---------- list view ---------- */
+  .list { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .list th { text-align: right; font-weight: 600; font-size: 13px; color: var(--muted); background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; position: sticky; top: 0; }
+  .list th:hover { color: var(--primary); }
+  .list th .arrow { font-size: 11px; margin-inline-start: 4px; }
+  .list td { padding: 8px 14px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+  .list tr:last-child td { border-bottom: 0; }
+  .list tbody tr { cursor: pointer; }
+  .list tbody tr:hover td { background: var(--hover); }
+  .list .col-size, .list .col-date { white-space: nowrap; color: var(--muted); font-size: 14px; }
+  .name-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .name-cell .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb-sm { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #eef2f7; flex: none; }
+  .ico { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+  .dir-name { font-weight: 600; }
+
+  /* ---------- gallery ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .card .pic { aspect-ratio: 4 / 3; background: #eef2f7; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .card .pic img, .card .pic video { width: 100%; height: 100%; object-fit: cover; }
+  .card .pic .big-ico { font-size: 54px; }
+  .card .pic .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 44px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
+  .card .meta { padding: 8px 10px; }
+  .card .meta .nm { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+  .card .meta .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card.dir .pic { background: linear-gradient(135deg, #eef4ff, #e6fbf9); }
+
+  .no-results { text-align: center; color: var(--muted); padding: 60px 20px; background: var(--panel); border: 1px dashed var(--border); border-radius: var(--radius); }
+
+  /* ---------- modal / preview ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .82); z-index: 100; display: flex; align-items: center; justify-content: center; }
+  .lightbox { width: 100%; height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+  .lb-top, .lb-bottom { display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: #fff; }
+  .lb-top .lb-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; font-weight: 600; }
+  .lb-top .lb-info { color: #cbd5e1; font-size: 13px; white-space: nowrap; }
+  .lb-stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 70px; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: var(--shadow-lg); }
+  .lb-stage video { max-width: 100%; max-height: 100%; border-radius: 6px; background: #000; }
+  .lb-stage audio { width: min(600px, 90%); }
+  .lb-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 6px; }
+  .lb-stage pre { width: min(1100px, 100%); height: auto; max-height: 100%; margin: 0; overflow: auto; background: #fff; color: #1e293b; padding: 18px; border-radius: 6px; direction: ltr; text-align: left; font-family: Consolas, "JetBrains Mono", monospace; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+  .lb-stage .generic { background: #fff; border-radius: 14px; padding: 34px 44px; text-align: center; max-width: 520px; }
+  .lb-stage .generic .big-ico { font-size: 70px; }
+  .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 26px; }
+  .lb-nav:hover { background: rgba(255,255,255,.3); }
+  .lb-nav.prev { right: 10px; }
+  .lb-nav.next { left: 10px; }
+  .lb-btn { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; }
+  .lb-btn:hover { background: rgba(255,255,255,.28); }
+  .lb-bottom { justify-content: center; color: #cbd5e1; font-size: 13px; }
+
+  /* ---------- dialog ---------- */
+  .dialog { background: #fff; border-radius: 16px; padding: 24px; width: min(520px, 94vw); box-shadow: var(--shadow-lg); max-height: 92vh; overflow: auto; }
+  .dialog h2 { margin: 0 0 14px; font-size: 20px; }
+  .dialog .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+  .dialog .row label { cursor: pointer; }
+  .dialog .actions { display: flex; gap: 10px; justify-content: flex-start; margin-top: 18px; }
+  .dialog input[type=text] { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .dialog .grp { background: #f8fafc; border-radius: 10px; padding: 8px 14px 4px; margin-bottom: 12px; }
+  .dialog .grp h3 { margin: 8px 0 4px; font-size: 15px; }
+  .dialog .row3 { display: flex; gap: 14px; flex-wrap: wrap; padding: 6px 0; }
+  .dialog .row3 input { width: 70px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; text-align: center; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- toast ---------- */
+  .toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 10px; box-shadow: var(--shadow-lg); font-size: 14px; animation: fadein .2s; }
+  .toast.err { background: #b91c1c; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .loading-bar { height: 3px; background: linear-gradient(90deg, var(--primary), var(--secondary)); position: fixed; top: 0; left: 0; right: 0; z-index: 300; animation: slide 1s infinite linear; background-size: 40% 100%; background-repeat: no-repeat; }
+  @keyframes slide { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+  .badge { font-size: 11px; background: #e8efff; color: var(--primary); border-radius: 20px; padding: 2px 8px; }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-inline-end: 0; border-bottom: 1px solid var(--border); }
+    .search input { width: 160px; }
+    .lb-stage { padding: 0 56px; }
+  }
+</style>
+</head>
+<body>
+<div id="loadingBar" class="loading-bar" hidden></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 64 64"><path d="M6 14a6 6 0 0 1 6-6h14l6 7h20a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#2962ff"/><path d="M6 24h52v26a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#00c4b4"/></svg>
+    <span>סייר קבצים מקומי</span>
+  </div>
+  <button id="btnPick" class="btn primary" title="בחירת תיקייה מהמחשב">📂 בחר תיקייה</button>
+  <button id="btnUp" class="btn icon" title="תיקייה למעלה (Backspace)" disabled>⬆</button>
+  <button id="btnRefresh" class="btn icon" title="רענון" disabled>⟳</button>
+  <div class="spacer"></div>
+  <div class="search">
+    <span class="s-ico">🔍</span>
+    <input id="search" type="search" placeholder="חיפוש לפי שם..." autocomplete="off" disabled>
+  </div>
+  <select id="typeFilter" title="סינון לפי סוג" disabled>
+    <option value="all">כל הסוגים</option>
+    <option value="image">תמונות</option>
+    <option value="video">וידאו</option>
+    <option value="audio">שמע</option>
+    <option value="pdf">PDF</option>
+    <option value="text">טקסט וקוד</option>
+    <option value="other">אחר</option>
+  </select>
+  <select id="sortBy" title="מיון" disabled>
+    <option value="name">מיון: שם</option>
+    <option value="size">מיון: גודל</option>
+    <option value="date">מיון: תאריך</option>
+    <option value="type">מיון: סוג</option>
+  </select>
+  <button id="btnSortDir" class="btn icon" title="הפוך כיוון מיון" disabled>↑</button>
+  <button id="btnView" class="btn icon" title="החלפה בין רשימה לגלריה">▦</button>
+  <button id="btnExport" class="btn" title="יצירת קובץ HTML עצמאי של התיקייה" disabled>📤 ייצוא HTML</button>
+</header>
+
+<!-- welcome -->
+<div id="welcome" class="welcome">
+  <svg width="72" height="72" viewBox="0 0 64 64"><path d="M6 14a6 6 0 0 1 6-6h14l6 7h20a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#2962ff"/><path d="M6 24h52v26a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#00c4b4"/></svg>
+  <h1>סייר קבצים מקומי</h1>
+  <p>עיון בתיקיות ובקבצים שנמצאים במחשב שלך, ישירות מהדפדפן, בלי שום שרת.</p>
+  <p>הקבצים לא נשלחים לשום מקום. האתר רק קורא אותם, ולא משנה ולא מוחק דבר.</p>
+  <div class="actions">
+    <button id="btnPickWelcome" class="btn primary">📂 בחר תיקייה</button>
+  </div>
+  <div id="welcomeNotice" class="notice" hidden></div>
+  <div id="welcomeRecent" style="margin-top:26px;text-align:right"></div>
+</div>
+
+<!-- app -->
+<div id="app" class="layout" hidden>
+  <aside class="sidebar">
+    <section>
+      <h3>תיקיות משנה</h3>
+      <div id="subdirs"></div>
+    </section>
+    <section>
+      <h3>תיקיות אחרונות</h3>
+      <div id="recent"></div>
+    </section>
+    <section id="fallbackInfo" hidden>
+      <div class="notice" style="margin-top:0">התיקייה נטענה במצב גיבוי, כצילום מצב לקריאה בלבד. כדי לרענן צריך לבחור אותה שוב.</div>
+    </section>
+  </aside>
+  <main class="main">
+    <div class="crumbbar">
+      <nav id="crumbs" class="crumbs" aria-label="נתיב"></nav>
+      <span id="stats" class="stats"></span>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<!-- file/folder input fallback -->
+<input type="file" id="dirInput" webkitdirectory multiple hidden>
+
+<!-- preview / lightbox -->
+<div id="overlay" class="overlay" hidden>
+  <div class="lightbox">
+    <div class="lb-top">
+      <span id="lbTitle" class="lb-title"></span>
+      <span id="lbInfo" class="lb-info"></span>
+      <button id="lbDownload" class="lb-btn" title="שמירת עותק">⬇ שמור עותק</button>
+      <button id="lbClose" class="lb-btn" title="סגירה (Esc)">✕</button>
+    </div>
+    <div id="lbStage" class="lb-stage">
+      <button id="lbPrev" class="lb-nav prev" title="הקודם (חץ ימינה)">›</button>
+      <div id="lbContent" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-height:0"></div>
+      <button id="lbNext" class="lb-nav next" title="הבא (חץ שמאלה)">‹</button>
+    </div>
+    <div id="lbBottom"><span id="lbCounter"></span></div>
+  </div>
+</div>
+
+<!-- export dialog -->
+<div id="exportOverlay" class="overlay" hidden style="background:rgba(15,23,42,.55)">
+  <div class="dialog" role="dialog" aria-labelledby="exportTitle" style="width:min(600px,94vw)">
+    <h2 id="exportTitle">ייצוא</h2>
+    <p class="hint" style="margin-top:0">כברירת מחדל נוצר קובץ HTML עצמאי באותו מבנה ומראה של התמונה שיוצאה בפרויקט הישן.</p>
+    <div class="grp">
+      <h3>מה לייצא</h3>
+      <div class="row"><label><input type="radio" name="expScope" value="all" checked> כל הקבצים בתיקייה</label></div>
+      <div class="row"><label><input type="radio" name="expScope" value="audio"> רק קבצי שמע (כמו "הורד תמונת אודיו")</label></div>
+      <div class="row"><label><input type="radio" name="expScope" value="video"> רק קבצי וידאו (כמו "הורד תמונת וידאו")</label></div>
+    </div>
+    <div class="grp">
+      <h3>פורמט</h3>
+      <div class="row"><label><input type="radio" name="expMode" value="old" checked> טבלת תיעוד כמו בפרויקט הישן (HTML)</label></div>
+      <div class="row"><label><input type="radio" name="expMode" value="both"> גלריית תמונות (HTML, אפשרות משנית)</label></div>
+      <div class="row gallery-opts" hidden><label for="expRecursive">לכלול גם תת תיקיות</label><input type="checkbox" id="expRecursive"></div>
+      <div class="row gallery-opts" hidden><label for="expFull">להטמיע תמונות בגודל מלא</label><input type="checkbox" id="expFull"></div>
+    </div>
+    <div class="grp old-opts">
+      <h3>רוחב עמודות</h3>
+      <div class="row3">
+        <label>שם <input type="number" id="expWName" min="100" max="1000"> px</label>
+        <label>גודל <input type="number" id="expWSize" min="50" max="300"> px</label>
+        <label>אורך <input type="number" id="expWDur" min="50" max="300"> px</label>
+      </div>
+      <h3>תצוגה</h3>
+      <div class="row"><label><input type="checkbox" id="expExt" checked> הצג סיומות קבצים</label></div>
+      <div class="row"><label><input type="checkbox" id="expDirs" checked> לכלול תיקיות משנה</label></div>
+      <h3>הדגשת חלקי שם הקובץ</h3>
+      <div class="row"><label><input type="checkbox" id="expBBefore"> החלק לפני המקף האחרון</label></div>
+      <div class="row"><label><input type="checkbox" id="expBAfter" checked> החלק אחרי המקף האחרון</label></div>
+      <div class="row"><label><input type="checkbox" id="expBBrackets"> סוגריים</label></div>
+      <div class="row"><label><input type="checkbox" id="expBExt"> סיומת הקובץ</label></div>
+      <h3>מסגרת</h3>
+      <div class="row3">
+        <label>עובי מסגרת <input type="number" id="expBorder" min="0" max="5"> px</label>
+        <label>עיגול פינות <input type="number" id="expRadius" min="0" max="20"> px</label>
+        <label>פאדינג תחתון <input type="number" id="expPad" min="0" max="100"> px</label>
+      </div>
+    </div>
+    <p id="expSummary" class="hint"></p>
+    <div class="actions">
+      <button id="expGo" class="btn primary">צור ושמור</button>
+      <button id="expCancel" class="btn">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   סייר קבצים מקומי: הכל רץ בדפדפן, בלי שרת.
+   שני מקורות לתיקיות:
+   1) File System Access API (showDirectoryPicker), כרום ואדג' בדסקטופ.
+   2) <input webkitdirectory> כגיבוי, לקריאה בלבד, צילום מצב.
+   ===================================================================== */
+
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, props = {}, ...children) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'dataset') Object.assign(e.dataset, v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) e.append(c);
+  return e;
+};
+
+const HAS_FS_ACCESS = typeof window.showDirectoryPicker === 'function';
+
+const state = {
+  root: null,          // { name, kind:'fs'|'snapshot', handle?, node? }
+  rootId: null,        // מזהה ברשימת האחרונים
+  path: [],            // שמות תיקיות מהשורש ועד התיקייה הנוכחית
+  currentNode: null,   // צומת snapshot נוכחי
+  currentHandle: null, // handle נוכחי (fs)
+  entries: [],         // פריטי התיקייה הנוכחית
+  filtered: [],        // אחרי חיפוש וסינון ומיון
+  view: localStorage.getItem('lfe.view') || 'list',
+  sortBy: localStorage.getItem('lfe.sortBy') || 'name',
+  sortDir: localStorage.getItem('lfe.sortDir') || 'asc',
+  query: '',
+  typeFilter: 'all',
+  loadToken: 0,
+};
+
+/* ---------------- utilities ---------------- */
+function formatSize(bytes) {
+  if (bytes == null) return '';
+  if (bytes === 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const v = bytes / Math.pow(1024, i);
+  return (i === 0 ? v : v.toFixed(v < 10 ? 2 : 1)) + ' ' + units[i];
+}
+function formatDate(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function formatDuration(sec) {
+  if (!sec || !isFinite(sec)) return '';
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+  const p = (n) => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(s)}` : `${m}:${p(s)}`;
+}
+function extOf(name) {
+  const i = name.lastIndexOf('.');
+  return i > 0 ? name.slice(i + 1).toLowerCase() : '';
+}
+const EXT = {
+  image: ['jpg','jpeg','png','gif','webp','bmp','svg','avif','ico'],
+  video: ['mp4','webm','ogv','mov','m4v','mkv','avi'],
+  audio: ['mp3','wav','ogg','oga','m4a','aac','flac','opus','wma'],
+  pdf: ['pdf'],
+  text: ['txt','md','markdown','json','js','mjs','ts','css','html','htm','xml','csv','log','ini','yml','yaml','py','java','c','cpp','h','cs','sh','bat','ps1','sql','php','rb','go','rs','toml','env','srt','vtt'],
+};
+function kindOf(name, mime) {
+  const ext = extOf(name);
+  for (const k of ['image', 'video', 'audio', 'pdf']) if (EXT[k].includes(ext)) return k;
+  if (EXT.text.includes(ext)) return 'text';
+  if (mime) {
+    if (mime.startsWith('image/')) return 'image';
+    if (mime.startsWith('video/')) return 'video';
+    if (mime.startsWith('audio/')) return 'audio';
+    if (mime === 'application/pdf') return 'pdf';
+    if (mime.startsWith('text/')) return 'text';
+  }
+  return 'other';
+}
+// פורמטים שהדפדפן לא בהכרח יודע להציג (למשל HEIC, TIFF) מקבלים אייקון במקום תמונה ממוזערת
+function canThumb(name) { return !['heic','heif','tif','tiff','psd','raw','cr2','nef'].includes(extOf(name)); }
+const KIND_ICON = { image: '🖼️', video: '🎬', audio: '🎵', pdf: '📕', text: '📄', other: '📦', dir: '📁' };
+const KIND_LABEL = { image: 'תמונה', video: 'וידאו', audio: 'שמע', pdf: 'PDF', text: 'טקסט', other: 'קובץ', dir: 'תיקייה' };
+
+function toast(msg, isErr = false, ms = 3200) {
+  const t = el('div', { class: 'toast' + (isErr ? ' err' : ''), text: msg });
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), ms);
+}
+function setLoading(on) { $('#loadingBar').hidden = !on; }
+
+// ניהול כתובות blob כדי לא לדלוף זיכרון
+const urlPool = new Set();
+function blobUrl(blob) { const u = URL.createObjectURL(blob); urlPool.add(u); return u; }
+function releaseUrls() { for (const u of urlPool) URL.revokeObjectURL(u); urlPool.clear(); }
+
+/* ---------------- IndexedDB: שמירת ידיות תיקייה ---------------- */
+const DB_NAME = 'local-file-explorer';
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('recent')) db.createObjectStore('recent', { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbTx(mode, fn) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('recent', mode);
+    const store = tx.objectStore('recent');
+    let result;
+    Promise.resolve(fn(store)).then((r) => { result = r; });
+    tx.oncomplete = () => { db.close(); resolve(result); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+const reqP = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+
+async function getRecent() {
+  try {
+    const list = await dbTx('readonly', (s) => reqP(s.getAll()));
+    return (list || []).sort((a, b) => b.lastUsed - a.lastUsed);
+  } catch (e) { console.warn('IndexedDB unavailable', e); return []; }
+}
+async function rememberHandle(handle) {
+  try {
+    const list = await getRecent();
+    for (const r of list) {
+      try { if (await r.handle.isSameEntry(handle)) {
+        r.lastUsed = Date.now();
+        await dbTx('readwrite', (s) => s.put(r));
+        return r.id;
+      } } catch {}
+    }
+    const id = await dbTx('readwrite', (s) => reqP(s.add({ name: handle.name, handle, lastUsed: Date.now() })));
+    // שמירה על עד 10 אחרונים
+    const after = await getRecent();
+    for (const r of after.slice(10)) await dbTx('readwrite', (s) => s.delete(r.id));
+    return id;
+  } catch (e) { console.warn('Could not remember folder', e); return null; }
+}
+async function forgetRecent(id) {
+  try { await dbTx('readwrite', (s) => s.delete(id)); } catch {}
+  renderRecent();
+}
+
+/* ---------------- permissions ---------------- */
+async function ensurePermission(handle) {
+  const opts = { mode: 'read' };
+  if (!handle.queryPermission) return true;
+  if ((await handle.queryPermission(opts)) === 'granted') return true;
+  return (await handle.requestPermission(opts)) === 'granted';
+}
+
+/* ---------------- snapshot tree (webkitdirectory) ---------------- */
+function buildSnapshotTree(fileList) {
+  const root = { name: '', dirs: new Map(), files: [] };
+  let rootName = '';
+  for (const f of fileList) {
+    const rel = f.webkitRelativePath || f.name;
+    const parts = rel.split('/');
+    if (!rootName && parts.length > 1) rootName = parts[0];
+    let node = root;
+    for (let i = 1; i < parts.length - 1; i++) {
+      if (!node.dirs.has(parts[i])) node.dirs.set(parts[i], { name: parts[i], dirs: new Map(), files: [] });
+      node = node.dirs.get(parts[i]);
+    }
+    node.files.push(f);
+  }
+  root.name = rootName || 'תיקייה';
+  return root;
+}
+
+/* ---------------- directory abstraction ----------------
+   entry: { name, isDir, size, mtime, kind, getFile(): Promise<File>, handle?, node? } */
+async function readFsDirectory(dirHandle) {
+  const out = [];
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (handle.kind === 'directory') {
+      out.push({ name, isDir: true, kind: 'dir', handle });
+    } else {
+      out.push({ name, isDir: false, handle, getFile: () => handle.getFile() });
+    }
+  }
+  return out;
+}
+function readSnapshotDirectory(node) {
+  const out = [];
+  for (const d of node.dirs.values()) out.push({ name: d.name, isDir: true, kind: 'dir', node: d });
+  for (const f of node.files) out.push({ name: f.name, isDir: false, file: f, getFile: async () => f });
+  return out;
+}
+async function fillFileMeta(entries) {
+  await Promise.all(entries.filter((e) => !e.isDir).map(async (e) => {
+    try {
+      const f = await e.getFile();
+      e.size = f.size; e.mtime = f.lastModified; e.mime = f.type;
+      e.kind = kindOf(e.name, f.type);
+    } catch (err) {
+      e.size = null; e.mtime = null; e.kind = kindOf(e.name);
+      e.error = err;
+    }
+  }));
+}
+
+/* ---------------- opening a root ---------------- */
+async function pickFolder() {
+  if (HAS_FS_ACCESS) {
+    try {
+      const handle = await window.showDirectoryPicker({ id: 'lfe-root', mode: 'read' });
+      await openFsRoot(handle);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      console.error(e);
+      toast('לא הצלחתי לפתוח את התיקייה: ' + (e.message || e), true);
+    }
+  } else {
+    $('#dirInput').click();
+  }
+}
+async function openFsRoot(handle, knownId = null) {
+  state.root = { name: handle.name, kind: 'fs', handle };
+  state.rootId = knownId != null ? knownId : await rememberHandle(handle);
+  state.path = [];
+  await loadCurrent();
+  renderRecent();
+}
+async function openSnapshotRoot(fileList) {
+  const tree = buildSnapshotTree(fileList);
+  state.root = { name: tree.name, kind: 'snapshot', node: tree };
+  state.rootId = null;
+  state.path = [];
+  await loadCurrent();
+}
+
+async function resolveCurrent() {
+  if (state.root.kind === 'fs') {
+    let h = state.root.handle;
+    for (const seg of state.path) h = await h.getDirectoryHandle(seg);
+    state.currentHandle = h;
+    return readFsDirectory(h);
+  } else {
+    let n = state.root.node;
+    for (const seg of state.path) n = n.dirs.get(seg);
+    state.currentNode = n;
+    return readSnapshotDirectory(n);
+  }
+}
+
+async function loadCurrent() {
+  const token = ++state.loadToken;
+  setLoading(true);
+  try {
+    const entries = await resolveCurrent();
+    await fillFileMeta(entries);
+    if (token !== state.loadToken) return;
+    releaseUrls();
+    state.entries = entries;
+    showApp();
+    renderAll();
+  } catch (e) {
+    console.error(e);
+    toast('שגיאה בקריאת התיקייה: ' + (e.message || e), true);
+  } finally {
+    if (token === state.loadToken) setLoading(false);
+  }
+}
+
+function showApp() {
+  $('#welcome').hidden = true;
+  $('#app').hidden = false;
+  for (const id of ['btnUp', 'btnRefresh', 'search', 'typeFilter', 'sortBy', 'btnSortDir', 'btnExport']) $(('#' + id)).disabled = false;
+  $('#fallbackInfo').hidden = state.root.kind !== 'snapshot';
+}
+
+async function navigateTo(path) {
+  state.path = path.slice();
+  state.query = '';
+  $('#search').value = '';
+  await loadCurrent();
+}
+
+/* ---------------- sorting / filtering ---------------- */
+function applyFilters() {
+  const q = state.query.trim().toLowerCase();
+  let list = state.entries.filter((e) => {
+    if (q && !e.name.toLowerCase().includes(q)) return false;
+    if (state.typeFilter !== 'all') {
+      if (e.isDir) return false;
+      if (e.kind !== state.typeFilter) return false;
+    }
+    return true;
+  });
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  const coll = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
+  list.sort((a, b) => {
+    if (a.isDir !== b.isDir) return a.isDir ? -1 : 1; // תיקיות תמיד למעלה
+    let c = 0;
+    switch (state.sortBy) {
+      case 'size': c = (a.size || 0) - (b.size || 0); break;
+      case 'date': c = (a.mtime || 0) - (b.mtime || 0); break;
+      case 'type': c = coll.compare(extOf(a.name), extOf(b.name)); break;
+    }
+    if (c === 0) c = coll.compare(a.name, b.name);
+    return c * dir;
+  });
+  state.filtered = list;
+}
+
+/* ---------------- rendering ---------------- */
+function renderAll() {
+  applyFilters();
+  renderCrumbs();
+  renderStats();
+  renderSubdirs();
+  renderContent();
+  updateSortUI();
+  $('#btnUp').disabled = state.path.length === 0;
+}
+
+function renderCrumbs() {
+  const c = $('#crumbs');
+  c.replaceChildren();
+  const parts = [state.root.name, ...state.path];
+  parts.forEach((name, i) => {
+    if (i > 0) c.append(el('span', { class: 'sep', text: '‹' }));
+    const b = el('button', { text: name, class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) });
+    if (i === 0) b.prepend(document.createTextNode('📂 '));
+    c.append(b);
+  });
+}
+
+function renderStats() {
+  const dirs = state.entries.filter((e) => e.isDir).length;
+  const files = state.entries.length - dirs;
+  const bytes = state.entries.reduce((s, e) => s + (e.isDir ? 0 : (e.size || 0)), 0);
+  let txt = `${dirs} תיקיות · ${files} קבצים · ${formatSize(bytes)}`;
+  if (state.filtered.length !== state.entries.length) txt += ` · מוצגים ${state.filtered.length}`;
+  $('#stats').textContent = txt;
+}
+
+function renderSubdirs() {
+  const box = $('#subdirs');
+  box.replaceChildren();
+  if (state.path.length > 0) {
+    box.append(el('div', { class: 'dir-item', onclick: () => navigateTo(state.path.slice(0, -1)) }, el('span', { text: '↩' }), el('span', { text: '..' })));
+  }
+  const dirs = state.entries.filter((e) => e.isDir).sort((a, b) => a.name.localeCompare(b.name, 'he', { numeric: true }));
+  for (const d of dirs) {
+    box.append(el('div', { class: 'dir-item', title: d.name, onclick: () => navigateTo([...state.path, d.name]) },
+      el('span', { text: '📁' }), el('span', { text: d.name, style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' })));
+  }
+  if (!dirs.length && state.path.length === 0) box.append(el('div', { class: 'empty-small', text: 'אין תיקיות משנה' }));
+}
+
+async function renderRecent() {
+  const list = await getRecent();
+  const targets = [$('#recent'), $('#welcomeRecent')];
+  for (const box of targets) {
+    box.replaceChildren();
+    if (box.id === 'welcomeRecent' && list.length) box.append(el('h3', { text: 'תיקיות אחרונות', style: 'font-size:14px;color:var(--muted)' }));
+    if (!list.length) {
+      box.append(el('div', { class: 'empty-small', text: HAS_FS_ACCESS ? 'עדיין אין תיקיות אחרונות' : 'זמין רק בכרום או באדג׳' }));
+      continue;
+    }
+    for (const r of list) {
+      const item = el('div', { class: 'recent-item' },
+        el('span', { text: '📂' }),
+        el('span', { class: 'r-name', title: 'פתיחה מחדש', onclick: () => openRecent(r) },
+          el('span', { text: r.name }),
+          el('span', { class: 'r-date', text: formatDate(r.lastUsed) })),
+        el('button', { class: 'r-del', title: 'הסרה מהרשימה', onclick: (ev) => { ev.stopPropagation(); forgetRecent(r.id); }, text: '✕' }));
+      if (r.id === state.rootId) item.append(el('span', { class: 'badge', text: 'פתוחה' }));
+      box.append(item);
+    }
+  }
+}
+
+async function openRecent(r) {
+  try {
+    const ok = await ensurePermission(r.handle);
+    if (!ok) { toast('לא ניתנה הרשאה לתיקייה', true); return; }
+    r.lastUsed = Date.now();
+    await dbTx('readwrite', (s) => s.put(r));
+    await openFsRoot(r.handle, r.id);
+  } catch (e) {
+    console.error(e);
+    toast('התיקייה לא זמינה יותר (אולי הועברה או נמחקה)', true);
+  }
+}
+
+function renderContent() {
+  const box = $('#content');
+  box.replaceChildren();
+  if (!state.filtered.length) {
+    box.append(el('div', { class: 'no-results', text: state.entries.length ? 'לא נמצאו פריטים שמתאימים לחיפוש' : 'התיקייה ריקה' }));
+    return;
+  }
+  if (state.view === 'gallery') box.append(renderGallery(state.filtered));
+  else box.append(renderList(state.filtered));
+  lazyLoadMedia(box);
+}
+
+function headerCell(label, field, cls) {
+  const arrow = state.sortBy === field ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
+  return el('th', { class: cls || '', onclick: () => setSort(field) }, label, el('span', { class: 'arrow', text: arrow }));
+}
+
+function renderList(list) {
+  const table = el('table', { class: 'list' });
+  const thead = el('thead', {}, el('tr', {},
+    headerCell('שם', 'name'),
+    headerCell('גודל', 'size', 'col-size'),
+    headerCell('שונה בתאריך', 'date', 'col-date'),
+    headerCell('סוג', 'type')));
+  const tbody = el('tbody');
+  for (const e of list) {
+    const iconBox = el('span', { class: 'ico', text: KIND_ICON[e.kind] || '📄' });
+    const nameCell = el('div', { class: 'name-cell' }, iconBox, el('span', { class: 'nm' + (e.isDir ? ' dir-name' : ''), text: e.name, title: e.name }));
+    if (e.kind === 'image' && canThumb(e.name)) { iconBox.replaceWith(el('img', { class: 'thumb-sm', alt: '', dataset: { thumb: '1' }, loading: 'lazy' })); }
+    const tr = el('tr', { onclick: () => openEntry(e) },
+      el('td', {}, nameCell),
+      el('td', { class: 'col-size', text: e.isDir ? '' : formatSize(e.size) }),
+      el('td', { class: 'col-date', text: e.isDir ? '' : formatDate(e.mtime) }),
+      el('td', { class: 'col-date', text: e.isDir ? 'תיקייה' : (extOf(e.name).toUpperCase() || KIND_LABEL[e.kind]) }));
+    tr._entry = e;
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  return table;
+}
+
+function renderGallery(list) {
+  const g = el('div', { class: 'gallery' });
+  for (const e of list) {
+    const pic = el('div', { class: 'pic' });
+    if (e.kind === 'image' && canThumb(e.name)) pic.append(el('img', { alt: e.name, dataset: { thumb: '1' }, loading: 'lazy' }));
+    else if (e.kind === 'video') { pic.append(el('video', { muted: '', preload: 'metadata', dataset: { thumb: '1' } })); pic.append(el('span', { class: 'play', text: '▶' })); }
+    else pic.append(el('span', { class: 'big-ico', text: KIND_ICON[e.kind] || '📄' }));
+    const sub = e.isDir ? 'תיקייה' : [formatSize(e.size), formatDate(e.mtime)].filter(Boolean).join(' · ');
+    const card = el('div', { class: 'card' + (e.isDir ? ' dir' : ''), onclick: () => openEntry(e), title: e.name },
+      pic, el('div', { class: 'meta' }, el('div', { class: 'nm', text: e.name }), el('div', { class: 'sub', text: sub })));
+    card._entry = e;
+    g.append(card);
+  }
+  return g;
+}
+
+// טעינה עצלה של תמונות ממוזערות (וגם פריים מווידאו)
+const thumbObserver = new IntersectionObserver((items) => {
+  for (const it of items) {
+    if (!it.isIntersecting) continue;
+    thumbObserver.unobserve(it.target);
+    const holder = it.target.closest('tr,.card');
+    const entry = holder && holder._entry;
+    if (!entry) continue;
+    entry.getFile().then((f) => {
+      const u = blobUrl(f);
+      if (it.target.tagName === 'VIDEO') { it.target.src = u + '#t=0.5'; it.target.preload = 'metadata'; }
+      else {
+        it.target.src = u;
+        if (it.target.classList.contains('thumb-sm')) {
+          it.target.addEventListener('error', () => { const s = el('span', { class: 'ico', text: '🖼️' }); it.target.replaceWith(s); }, { once: true });
+        }
+      }
+    }).catch(() => {});
+  }
+}, { rootMargin: '300px' });
+
+function lazyLoadMedia(container) {
+  container.querySelectorAll('[data-thumb]').forEach((n) => thumbObserver.observe(n));
+}
+
+function updateSortUI() {
+  $('#sortBy').value = state.sortBy;
+  $('#btnSortDir').textContent = state.sortDir === 'asc' ? '↑' : '↓';
+  $('#btnView').textContent = state.view === 'gallery' ? '☰' : '▦';
+  $('#btnView').title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה' : 'מעבר לתצוגת גלריה';
+}
+function setSort(field) {
+  if (state.sortBy === field) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  else { state.sortBy = field; state.sortDir = 'asc'; }
+  localStorage.setItem('lfe.sortBy', state.sortBy);
+  localStorage.setItem('lfe.sortDir', state.sortDir);
+  renderAll();
+}
+
+/* ---------------- preview / lightbox ---------------- */
+const preview = { list: [], index: -1, urls: [] };
+
+function openEntry(e) {
+  if (e.isDir) { navigateTo([...state.path, e.name]); return; }
+  // רשימת הניווט בתצוגה המקדימה: כל הקבצים המוצגים, לפי הסדר הנוכחי
+  preview.list = state.filtered.filter((x) => !x.isDir);
+  preview.index = preview.list.indexOf(e);
+  showPreview();
+}
+
+function clearPreviewUrls() {
+  for (const u of preview.urls) URL.revokeObjectURL(u);
+  preview.urls = [];
+}
+
+async function showPreview() {
+  const e = preview.list[preview.index];
+  if (!e) return;
+  const ov = $('#overlay');
+  ov.hidden = false;
+  $('#lbTitle').textContent = e.name;
+  $('#lbInfo').textContent = [formatSize(e.size), formatDate(e.mtime)].filter(Boolean).join(' · ');
+  $('#lbCounter').textContent = preview.list.length > 1 ? `${preview.index + 1} מתוך ${preview.list.length}` : '';
+  $('#lbPrev').hidden = preview.list.length < 2;
+  $('#lbNext').hidden = preview.list.length < 2;
+  const content = $('#lbContent');
+  content.replaceChildren(el('div', { text: 'טוען...', style: 'color:#fff' }));
+  clearPreviewUrls();
+  const myIndex = preview.index;
+  try {
+    const file = await e.getFile();
+    if (myIndex !== preview.index || ov.hidden) return;
+    const url = URL.createObjectURL(file);
+    preview.urls.push(url);
+    content.replaceChildren();
+    switch (e.kind) {
+      case 'image':
+        content.append(el('img', { src: url, alt: e.name }));
+        break;
+      case 'video':
+        content.append(el('video', { src: url, controls: '', autoplay: '' }));
+        break;
+      case 'audio': {
+        const wrap = el('div', { class: 'generic' }, el('div', { class: 'big-ico', text: '🎵' }), el('h3', { text: e.name, dir: 'ltr' }), el('audio', { src: url, controls: '', autoplay: '' }));
+        content.append(wrap);
+        break;
+      }
+      case 'pdf':
+        content.append(el('iframe', { src: url, title: e.name }));
+        break;
+      case 'text': {
+        const LIMIT = 2 * 1024 * 1024;
+        let text = await file.slice(0, LIMIT).text();
+        if (file.size > LIMIT) text += '\n\n... הקובץ גדול, מוצג רק החלק הראשון ...';
+        if (myIndex !== preview.index) return;
+        content.append(el('pre', { text }));
+        break;
+      }
+      default:
+        content.append(el('div', { class: 'generic' },
+          el('div', { class: 'big-ico', text: KIND_ICON.other }),
+          el('h3', { text: e.name, dir: 'ltr' }),
+          el('p', { text: 'אין תצוגה מקדימה לסוג הקובץ הזה. אפשר לשמור עותק ולפתוח אותו בתוכנה מתאימה.' })));
+    }
+  } catch (err) {
+    console.error(err);
+    content.replaceChildren(el('div', { class: 'generic', text: 'לא הצלחתי לקרוא את הקובץ' }));
+  }
+}
+function previewStep(delta) {
+  if (preview.list.length < 2) return;
+  preview.index = (preview.index + delta + preview.list.length) % preview.list.length;
+  showPreview();
+}
+function closePreview() {
+  $('#overlay').hidden = true;
+  $('#lbContent').replaceChildren();
+  clearPreviewUrls();
+}
+async function downloadCurrent() {
+  const e = preview.list[preview.index];
+  if (!e) return;
+  try {
+    const f = await e.getFile();
+    const u = URL.createObjectURL(f);
+    const a = el('a', { href: u, download: e.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10000);
+  } catch { toast('השמירה נכשלה', true); }
+}
+
+/* ---------------- export HTML ---------------- */
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+}
+function loadImageEl(url) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+}
+async function imageToDataURL(file, full) {
+  const name = file.name.toLowerCase();
+  const isVector = name.endsWith('.svg') || file.type === 'image/svg+xml';
+  if (full || isVector || name.endsWith('.gif')) return blobToDataURL(file);
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImageEl(url);
+    const MAX = 1600;
+    let w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return blobToDataURL(file);
+    const scale = Math.min(1, MAX / Math.max(w, h));
+    w = Math.round(w * scale); h = Math.round(h * scale);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    const keepAlpha = /\.(png|webp|avif)$/.test(name);
+    if (!keepAlpha) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+    ctx.drawImage(img, 0, 0, w, h);
+    return c.toDataURL(keepAlpha ? 'image/png' : 'image/jpeg', 0.85);
+  } catch {
+    return blobToDataURL(file);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function thumbDataURL(file, size = 420) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImageEl(url);
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    if (!w0 || !h0) return null;
+    const scale = Math.min(1, size / Math.max(w0, h0));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w0 * scale); c.height = Math.round(h0 * scale);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } catch { return null; } finally { URL.revokeObjectURL(url); }
+}
+function mediaDuration(file, kind) {
+  return new Promise((res) => {
+    const m = document.createElement(kind === 'audio' ? 'audio' : 'video');
+    const url = URL.createObjectURL(file);
+    const done = (v) => { URL.revokeObjectURL(url); res(v); };
+    m.preload = 'metadata';
+    m.onloadedmetadata = () => done(isFinite(m.duration) ? m.duration : null);
+    m.onerror = () => done(null);
+    setTimeout(() => done(null), 8000);
+    m.src = url;
+  });
+}
+
+// איסוף כל הפריטים של התיקייה הנוכחית, ואם צריך גם של תתי התיקיות
+async function collectForExport(recursive) {
+  const result = []; // { rel, entry }
+  async function walk(entries, prefix) {
+    const dirs = entries.filter((e) => e.isDir).sort((a, b) => a.name.localeCompare(b.name, 'he', { numeric: true }));
+    for (const e of entries) if (!e.isDir) result.push({ rel: prefix, entry: e });
+    if (!recursive) return;
+    for (const d of dirs) {
+      let sub;
+      if (state.root.kind === 'fs') sub = await readFsDirectory(d.handle);
+      else sub = readSnapshotDirectory(d.node);
+      await fillFileMeta(sub);
+      await walk(sub, prefix ? prefix + '/' + d.name : d.name);
+    }
+  }
+  await walk(state.entries, '');
+  return result;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- ייצוא בסגנון הפרויקט הישן (טבלת תיעוד) ---------- */
+const OLD_EXPORT_DEFAULTS = {
+  widths: { name: 530, size: 107, duration: 102 },
+  showExtensions: true, includeDirs: true,
+  boldParts: { beforeDash: false, afterDash: true, brackets: false, extension: false },
+  borderWidth: 1, borderRadius: 8, exportPadding: 0,
+};
+function loadOldExportSettings() {
+  try { return Object.assign(JSON.parse(JSON.stringify(OLD_EXPORT_DEFAULTS)), JSON.parse(localStorage.getItem('lfe.oldExport') || '{}')); }
+  catch { return JSON.parse(JSON.stringify(OLD_EXPORT_DEFAULTS)); }
+}
+function saveOldExportSettings(o) { try { localStorage.setItem('lfe.oldExport', JSON.stringify(o)); } catch {} }
+
+// כמו formatSize בפרויקט הישן
+function oldFormatSize(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+// כמו formatDuration בפרויקט הישן: תמיד עם שעות
+function oldFormatDuration(seconds) {
+  if (!seconds) return '-';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+// אייקונים לפי סוג, כמו getFileIcon בפרויקט הישן (לפי MIME)
+const OLD_MIME = { mp3: 'audio/mpeg', mp4: 'video/mp4', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg', avi: 'video/x-msvideo', mov: 'video/quicktime',
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', txt: 'text/plain', zip: 'application/zip', rar: 'application/x-rar-compressed' };
+function oldMime(e) { return OLD_MIME[extOf(e.name)] || e.mime || ''; }
+function oldFileIcon(type) {
+  if (!type) return '📄';
+  if (type.startsWith('audio/')) return '🎵';
+  if (type.startsWith('video/')) return '🎬';
+  if (type.startsWith('image/')) return '🖼️';
+  if (type.includes('zip') || type.includes('rar')) return '📦';
+  if (type.includes('text')) return '📄';
+  return '📎';
+}
+// הדגשת חלקי שם הקובץ סביב המקף האחרון והסוגריים, כמו formatFileName בפרויקט הישן
+function oldFormatFileName(file, settings) {
+  if (file.isDir) return esc(file.name);
+  const boldParts = settings.boldParts || OLD_EXPORT_DEFAULTS.boldParts;
+  let displayName = file.name;
+  let extension = '';
+  const lastDotIndex = displayName.lastIndexOf('.');
+  if (lastDotIndex > 0) {
+    extension = displayName.substring(lastDotIndex);
+    displayName = displayName.substring(0, lastDotIndex);
+  }
+  if (!settings.showExtensions) extension = '';
+  const lastDashIndex = displayName.lastIndexOf('-');
+  if (lastDashIndex === -1) {
+    return (boldParts.beforeDash ? `<strong>${esc(displayName)}</strong>` : esc(displayName)) +
+      (extension ? (boldParts.extension ? `<strong>${esc(extension)}</strong>` : esc(extension)) : '');
+  }
+  const beforeDash = displayName.substring(0, lastDashIndex).trim();
+  let afterDash = displayName.substring(lastDashIndex + 1).trim();
+  let brackets = '';
+  const bracketsMatch = afterDash.match(/\s*\([^)]*\)\s*$/);
+  if (bracketsMatch) {
+    brackets = bracketsMatch[0];
+    afterDash = afterDash.substring(0, afterDash.length - brackets.length).trim();
+  }
+  return (boldParts.beforeDash ? `<strong>${esc(beforeDash + ' - ')}</strong>` : esc(beforeDash + ' - ')) +
+    (boldParts.afterDash ? `<strong>${esc(afterDash)}</strong>` : esc(afterDash)) +
+    (brackets ? (boldParts.brackets ? `<strong>${esc(brackets)}</strong>` : esc(brackets)) : '') +
+    (extension ? (boldParts.extension ? `<strong>${esc(extension)}</strong>` : esc(extension)) : '');
+}
+
+// אורך של קובץ שמע/וידאו מתוך המטא דאטה בדפדפן (בפרויקט הישן רק mp3 ו mp4)
+async function oldDurationFor(e) {
+  const ext = extOf(e.name);
+  if (e.isDir || !(ext === 'mp3' || ext === 'mp4')) return null;
+  try { return await mediaDuration(await e.getFile(), ext === 'mp3' ? 'audio' : 'video'); } catch { return null; }
+}
+
+async function buildOldExport(scope) {
+  const settings = readOldExportForm();
+  saveOldExportSettings(settings);
+  // הפריטים המוצגים כרגע, באותו סדר מיון שמוצג על המסך
+  // מיון כמו בפרויקט הישן: תיקיות למעלה, ואז לפי שם (localeCompare רגיל, בלי numeric)
+  let items = state.entries.slice().sort((a, b) => {
+    if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  if (!settings.includeDirs) items = items.filter((e) => !e.isDir);
+  if (scope === 'audio' || scope === 'video') {
+    items = items.filter((e) => !e.isDir && oldMime(e).startsWith(scope + '/'));
+    if (!items.length) { toast(`אין קבצי ${scope === 'audio' ? 'אודיו' : 'וידאו'} בתיקייה זו`, true); return null; }
+  }
+  const rows = [];
+  for (const e of items) {
+    const dur = await oldDurationFor(e);
+    const icon = e.isDir ? '📁' : oldFileIcon(oldMime(e));
+    rows.push(`<tr class="file-row${e.isDir ? ' directory' : ''}"><td><span class="file-icon">${icon}</span><span class="file-name"><span>${oldFormatFileName(e, settings)}</span></span></td><td>${e.isDir ? '-' : esc(oldFormatSize(e.size || 0))}</td><td>${esc(oldFormatDuration(dur))}</td></tr>`);
+  }
+  if (!rows.length) rows.push('<tr><td colspan="3" class="empty-state">אין קבצים להצגה</td></tr>');
+  const indicator = scope === 'audio' ? '<div class="filter-indicator">קבצי שמע</div>' : scope === 'video' ? '<div class="filter-indicator">קבצי וידאו</div>' : '';
+  const folderName = currentFolderName();
+  const w = settings.widths;
+  const html = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(folderName)}</title>
+<style>
+/* העתק נאמן של עיצוב .content-section מהפרויקט הישן */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+:root {
+  --border-color: #e2e8f0;
+  --border-width: ${settings.borderWidth}px;
+  --border-radius: ${settings.borderRadius}px;
+  --name-width: ${w.name}px;
+  --size-width: ${w.size}px;
+  --duration-width: ${w.duration}px;
+  --grid-columns: var(--name-width) var(--size-width) var(--duration-width);
+}
+html, body { direction: rtl; }
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%);
+  color: #2c3e50;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.page { display: block; }
+.frame {
+  width: 752px;
+  max-width: 100%;
+}
+.content-section {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--border-radius);
+  position: relative;
+  background: white;
+  padding-bottom: ${settings.exportPadding}px;
+}
+.header-group {
+  background: white;
+  border-top: var(--border-width) solid var(--border-color);
+  border-right: var(--border-width) solid var(--border-color);
+  border-left: var(--border-width) solid var(--border-color);
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  overflow: hidden;
+}
+.folder-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 1.5rem;
+  background: white;
+}
+.folder-name { font-size: 1.2rem; font-weight: 700; }
+.files-count { font-weight: 600; }
+.filter-indicator {
+  background: #2962ff;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  display: inline-block;
+}
+.table-headers {
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  min-height: 48px;
+  border-bottom: 1px solid var(--border-color);
+}
+.header-cell {
+  font-weight: 600;
+  text-align: right;
+  border-right: 1px solid #f5f5f5;
+  display: flex;
+  align-items: center;
+  padding: 12px 1.5rem;
+  box-sizing: border-box;
+  height: 48px;
+  line-height: 1.5;
+}
+.header-cell:first-child { border-right: none; }
+.header-cell:nth-child(2),
+.header-cell:nth-child(3) { text-align: left; }
+.table-container {
+  border-right: var(--border-width) solid var(--border-color);
+  border-left: var(--border-width) solid var(--border-color);
+  border-bottom: var(--border-width) solid var(--border-color);
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+.content-table { width: 100%; border-collapse: collapse; border: none; }
+.content-table td {
+  border-right: 1px solid #f5f5f5;
+  border-bottom: 1px solid #f5f5f5;
+  padding: 12px 1.5rem;
+  line-height: 1.5;
+}
+.content-table td:first-child { border-right: none; }
+.content-table tr:last-child td { border-bottom: none; }
+.file-row {
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  min-height: 48px;
+}
+.file-row.directory { font-weight: 500; }
+.file-row > * {
+  display: flex;
+  align-items: center;
+  padding: 12px 1.5rem;
+  box-sizing: border-box;
+  height: 48px;
+}
+.file-row td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row td:first-child { text-align: right; }
+.file-row td:nth-child(2),
+.file-row td:nth-child(3) { text-align: left; }
+.file-icon { margin-left: 0.5rem; font-size: 1.2rem; }
+.file-name { vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty-state { text-align: center; color: #64748b; padding: 2rem; }
+@media print { body { background: white; } .page { padding: 0; } .frame { box-shadow: none; padding: 0; width: auto; } }
+</style>
+</head>
+<body>
+<div class="page"><div class="frame">
+<div class="content-section">
+  <div class="header-group">
+    <div class="folder-info">
+      <div class="folder-name">${esc(folderName)}</div>
+      <div class="files-count">מספר קבצים: ${items.length}</div>${indicator}
+    </div>
+    <div class="table-headers">
+      <div class="header-cell">שם</div>
+      <div class="header-cell">גודל</div>
+      <div class="header-cell">אורך</div>
+    </div>
+  </div>
+  <div class="table-container">
+    <table class="content-table">
+      <tbody>
+${rows.join('\n')}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div></div>
+</body>
+</html>`;
+  return { html, folderName, scope };
+}
+
+function readOldExportForm() {
+  const num = (id, d) => { const v = parseInt($(id).value, 10); return isFinite(v) ? v : d; };
+  return {
+    widths: { name: num('#expWName', 530), size: num('#expWSize', 107), duration: num('#expWDur', 102) },
+    showExtensions: $('#expExt').checked,
+    includeDirs: $('#expDirs').checked,
+    boldParts: { beforeDash: $('#expBBefore').checked, afterDash: $('#expBAfter').checked, brackets: $('#expBBrackets').checked, extension: $('#expBExt').checked },
+    borderWidth: num('#expBorder', 1), borderRadius: num('#expRadius', 8), exportPadding: num('#expPad', 0),
+  };
+}
+
+function downloadBlob(blob, filename) {
+  const u = URL.createObjectURL(blob);
+  const a = el('a', { href: u, download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+
+// שם קובץ כמו בפרויקט הישן: שם_התיקייה_[אודיו/וידאו_]חותמת זמן
+function oldExportFileName(folderName, scope, ext) {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const typeText = scope === 'audio' ? 'אודיו_' : scope === 'video' ? 'וידאו_' : '';
+  return `${folderName}_${typeText}${timestamp}.${ext}`.replace(/[\\/:*?"<>|]/g, '_');
+}
+
+async function runExport() {
+  const mode = document.querySelector('input[name="expMode"]:checked').value;
+  const scope = document.querySelector('input[name="expScope"]:checked').value;
+  $('#exportOverlay').hidden = true;
+  setLoading(true);
+  try {
+    if (mode === 'old') {
+      const res = await buildOldExport(scope);
+      if (!res) return;
+      const blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
+      downloadBlob(blob, oldExportFileName(res.folderName, scope, 'html'));
+      toast(`קובץ ה־HTML נוצר (${formatSize(blob.size)})`);
+      return;
+    }
+    await runGalleryExport();
+  } catch (err) {
+    console.error(err);
+    toast('הייצוא נכשל: ' + (err.message || err), true);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function runGalleryExport() {
+  const recursive = $('#expRecursive').checked;
+  const full = $('#expFull').checked;
+  const title = currentFolderName();
+  const items = await collectForExport(recursive);
+  const images = items.filter((x) => x.entry.kind === 'image');
+  if (!images.length) { toast('לא נמצאו תמונות בתיקייה', true); return; }
+  const galleryHtml = [];
+  let i = 0;
+  for (const x of images) {
+    i++;
+    try {
+      const f = await x.entry.getFile();
+      const big = await imageToDataURL(f, full);
+      const th = (await thumbDataURL(f)) || big;
+      const cap = x.rel ? x.rel + '/' + x.entry.name : x.entry.name;
+      const meta = [formatSize(x.entry.size), formatDate(x.entry.mtime)].filter(Boolean);
+      galleryHtml.push(`<figure class="g-item"><a href="${big}" target="_blank" data-full="${i}"><img loading="lazy" src="${th}" alt="${esc(x.entry.name)}"></a><figcaption><span class="fn" dir="ltr">${esc(cap)}</span><span class="fm">${esc(meta.join(' · '))}</span></figcaption></figure>`);
+    } catch (err) { console.warn('skip image', x.entry.name, err); }
+  }
+  const html = buildExportDocument({ title, galleryHtml: galleryHtml.join('\n'), tableHtml: '', count: items.length, imgCount: images.length, mode: 'gallery' });
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  downloadBlob(blob, `${title.replace(/[\\/:*?"<>|]/g, '_')}.html`);
+  toast(`קובץ ה־HTML נוצר (${formatSize(blob.size)})`);
+}
+
+function buildExportDocument({ title, galleryHtml, tableHtml, count, imgCount, mode }) {
+  const summary = [];
+  if (mode !== 'gallery') summary.push(`${count} קבצים`);
+  if (mode !== 'list') summary.push(`${imgCount} תמונות`);
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<style>
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f7fb; color: #2c3e50; }
+  header { background: linear-gradient(135deg, #2962ff, #1e88e5); color: #fff; padding: 26px 20px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header .sub { opacity: .9; font-size: 14px; }
+  main { max-width: 1300px; margin: 0 auto; padding: 22px 16px 60px; }
+  h2 { font-size: 20px; margin: 26px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .g-item { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .g-item img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; cursor: zoom-in; }
+  figcaption { padding: 8px 10px; font-size: 13px; }
+  figcaption .fn { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+  figcaption .fm { display: block; color: #64748b; font-size: 12px; margin-top: 2px; }
+  table.lst { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  table.lst th, table.lst td { padding: 9px 14px; border-bottom: 1px solid #eef2f7; text-align: right; }
+  table.lst th { background: #f8fafc; color: #64748b; font-size: 13px; }
+  table.lst td.num { color: #94a3b8; width: 40px; }
+  td.fn { text-align: right; }
+  #lb { position: fixed; inset: 0; background: rgba(15,23,42,.9); display: none; align-items: center; justify-content: center; z-index: 9; }
+  #lb.on { display: flex; }
+  #lb img { max-width: 94vw; max-height: 92vh; }
+  footer { text-align: center; color: #94a3b8; font-size: 12px; padding: 20px; }
+  @media print { header { background: none; color: #000; } }
+</style>
+</head>
+<body>
+<header><h1>${esc(title)}</h1><div class="sub">${esc(summary.join(' · '))} · נוצר בתאריך ${esc(formatDate(Date.now()))}</div></header>
+<main>
+${galleryHtml ? `<section><div class="grid">\n${galleryHtml}\n</div></section>` : ''}
+${tableHtml ? `<section><h2>רשימת הקבצים</h2>${tableHtml}</section>` : ''}
+</main>
+<footer>נוצר באמצעות סייר קבצים מקומי</footer>
+<div id="lb"><img alt=""></div>
+<script>
+(function(){
+  var lb = document.getElementById('lb'), img = lb.querySelector('img');
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-full]');
+    if (a) { e.preventDefault(); img.src = a.getAttribute('href'); lb.classList.add('on'); return; }
+    if (e.target === lb || e.target === img) lb.classList.remove('on');
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.classList.remove('on'); });
+})();
+<\/script>
+</body>
+</html>`;
+}
+
+function currentFolderName() {
+  return state.path.length ? state.path[state.path.length - 1] : (state.root ? state.root.name : 'תיקייה');
+}
+
+async function openExportDialog() {
+  const st = loadOldExportSettings();
+  $('#expWName').value = st.widths.name; $('#expWSize').value = st.widths.size; $('#expWDur').value = st.widths.duration;
+  $('#expExt').checked = st.showExtensions; $('#expDirs').checked = st.includeDirs;
+  $('#expBBefore').checked = st.boldParts.beforeDash; $('#expBAfter').checked = st.boldParts.afterDash;
+  $('#expBBrackets').checked = st.boldParts.brackets; $('#expBExt').checked = st.boldParts.extension;
+  $('#expBorder').value = st.borderWidth; $('#expRadius').value = st.borderRadius; $('#expPad').value = st.exportPadding;
+  const files = state.entries.filter((e) => !e.isDir);
+  const audio = files.filter((e) => oldMime(e).startsWith('audio/')).length;
+  const video = files.filter((e) => oldMime(e).startsWith('video/')).length;
+  $('#expSummary').textContent = `בתיקייה הנוכחית: ${state.entries.length} פריטים, מתוכם ${audio} קבצי שמע ו ${video} קבצי וידאו.`;
+  $('#exportOverlay').hidden = false;
+}
+
+/* ---------------- events ---------------- */
+function initEvents() {
+  $('#btnPick').addEventListener('click', pickFolder);
+  $('#btnPickWelcome').addEventListener('click', pickFolder);
+  $('#dirInput').addEventListener('change', async (ev) => {
+    const files = ev.target.files;
+    if (files && files.length) await openSnapshotRoot(files);
+    ev.target.value = '';
+  });
+  $('#btnUp').addEventListener('click', () => { if (state.path.length) navigateTo(state.path.slice(0, -1)); });
+  $('#btnRefresh').addEventListener('click', async () => {
+    if (state.root && state.root.kind === 'snapshot') { toast('במצב גיבוי צריך לבחור את התיקייה מחדש כדי לרענן'); $('#dirInput').click(); return; }
+    await loadCurrent();
+  });
+  $('#search').addEventListener('input', (e) => { state.query = e.target.value; renderAll(); });
+  $('#typeFilter').addEventListener('change', (e) => { state.typeFilter = e.target.value; renderAll(); });
+  $('#sortBy').addEventListener('change', (e) => { state.sortBy = e.target.value; localStorage.setItem('lfe.sortBy', state.sortBy); renderAll(); });
+  $('#btnSortDir').addEventListener('click', () => { state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem('lfe.sortDir', state.sortDir); renderAll(); });
+  $('#btnView').addEventListener('click', () => { state.view = state.view === 'gallery' ? 'list' : 'gallery'; localStorage.setItem('lfe.view', state.view); renderContent(); updateSortUI(); });
+
+  $('#btnExport').addEventListener('click', openExportDialog);
+  $('#expCancel').addEventListener('click', () => { $('#exportOverlay').hidden = true; });
+  $('#expGo').addEventListener('click', runExport);
+  document.querySelectorAll('input[name="expMode"]').forEach((r) => r.addEventListener('change', () => {
+    const gallery = document.querySelector('input[name="expMode"]:checked').value === 'both';
+    document.querySelectorAll('.gallery-opts').forEach((n) => { n.hidden = !gallery; });
+    document.querySelectorAll('.old-opts').forEach((n) => { n.hidden = gallery; });
+    document.querySelectorAll('input[name="expScope"]').forEach((n) => { n.disabled = gallery; });
+  }));
+  $('#exportOverlay').addEventListener('click', (e) => { if (e.target === $('#exportOverlay')) $('#exportOverlay').hidden = true; });
+
+  $('#lbClose').addEventListener('click', closePreview);
+  $('#lbPrev').addEventListener('click', () => previewStep(-1));
+  $('#lbNext').addEventListener('click', () => previewStep(1));
+  $('#lbDownload').addEventListener('click', downloadCurrent);
+  $('#overlay').addEventListener('click', (e) => { if (e.target === $('#overlay') || e.target === $('#lbStage')) closePreview(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('#overlay').hidden) {
+      if (e.key === 'Escape') closePreview();
+      else if (e.key === 'ArrowRight') previewStep(-1); // RTL: ימינה = הקודם
+      else if (e.key === 'ArrowLeft') previewStep(1);
+      return;
+    }
+    if (!$('#exportOverlay').hidden) { if (e.key === 'Escape') $('#exportOverlay').hidden = true; return; }
+    if (e.key === 'Backspace' && state.root && document.activeElement !== $('#search')) { e.preventDefault(); if (state.path.length) navigateTo(state.path.slice(0, -1)); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && state.root) { e.preventDefault(); $('#search').focus(); }
+  });
+
+  // גרירה של תיקייה לחלון (כרום ואדג')
+  window.addEventListener('dragover', (e) => { e.preventDefault(); });
+  window.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const item = e.dataTransfer && e.dataTransfer.items && e.dataTransfer.items[0];
+    if (!item) return;
+    if (HAS_FS_ACCESS && item.getAsFileSystemHandle) {
+      try {
+        const h = await item.getAsFileSystemHandle();
+        if (h && h.kind === 'directory') { await openFsRoot(h); return; }
+        toast('אפשר לגרור רק תיקייה', true);
+      } catch (err) { console.warn(err); }
+    }
+  });
+}
+
+function initWelcome() {
+  if (!HAS_FS_ACCESS) {
+    const n = $('#welcomeNotice');
+    n.hidden = false;
+    n.textContent = 'הדפדפן הזה לא תומך בבחירת תיקייה ישירה (File System Access API). הבחירה תיעשה דרך בורר קבצים רגיל, לקריאה בלבד. לחוויה מלאה, כולל זכירת תיקיות אחרונות, מומלץ כרום או אדג׳ במחשב.';
+    $('#btnPick').textContent = '📂 בחר תיקייה (מצב גיבוי)';
+  }
+  if (!window.isSecureContext) {
+    const n = $('#welcomeNotice');
+    n.hidden = false;
+    n.textContent += ' הדף לא נטען בהקשר מאובטח, וייתכן שחלק מהיכולות לא יעבדו.';
+  }
+  renderRecent();
+  updateSortUI();
+}
+
+initEvents();
+initWelcome();
+
+// חשיפה לבדיקות
+window.__lfe = { state, openSnapshotRoot, openFsRoot };
+</script>
+</body>
+</html>

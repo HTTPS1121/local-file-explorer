@@ -1,0 +1,4 @@
+tests/downloads/
+tests/*.before-*.html
+tests/*.stopped-*.html
+__pycache__/
