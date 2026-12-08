@@ -144,6 +144,20 @@
     max-width: 140px;
   }
 
+  .filter-menu { position: relative; }
+  .filter-panel {
+    position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 50;
+    min-width: 200px; padding: 10px 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+  }
+  .filter-panel label {
+    display: flex; align-items: center; gap: 10px; padding: 6px 4px;
+    font-size: var(--sz-body); cursor: pointer;
+  }
+  .filter-panel label.filter-all { font-weight: 600; border-bottom: 1px solid var(--line); margin-bottom: 4px; padding-bottom: 8px; }
+  .filter-panel input { accent-color: var(--accent); }
+
   /* layout */
   .layout {
     display: grid;
@@ -335,7 +349,12 @@
   }
   .card .meta { padding: 10px 10px 12px; }
   .card .meta .nm { font-size: var(--sz-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
-  .card .meta .sub { font-size: var(--sz-sm); color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .meta .sub {
+    font-size: var(--sz-sm); color: var(--muted); margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 0.2em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .card.dir .pic { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
 
   .no-results {
@@ -393,10 +412,13 @@
   .lb-btn:hover { background: rgba(255,255,255,.22); }
   .lb-bottom { justify-content: center; color: #9aa0a6; font-size: var(--sz-sm); }
 
-  /* export dialog */
-  .export-overlay { padding: 16px; align-items: center; background: rgba(32, 33, 36, 0.55); }
+  /* export dialog — centered modal */
+  .overlay.export-overlay {
+    align-items: center; justify-content: center;
+    padding: 20px; background: rgba(32, 33, 36, 0.55);
+  }
   .export-shell {
-    width: min(1140px, 100%); max-height: min(94dvh, 880px);
+    width: min(920px, 100%); max-height: min(92dvh, 860px);
     display: flex; flex-direction: column;
     background: var(--surface); border: 1px solid var(--line);
     border-radius: calc(var(--radius) + 4px); box-shadow: var(--shadow-lg);
@@ -416,17 +438,18 @@
   }
   .export-head h2 { margin: 0; flex: 1; font-size: var(--sz-hero); letter-spacing: -0.02em; }
   .export-body {
-    display: grid;
-    grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
-    min-height: 0; flex: 1; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden;
   }
-  .export-settings { overflow: auto; padding: 4px 16px 16px; border-inline-end: 1px solid var(--line); }
   .export-preview-wrap {
-    display: flex; flex-direction: column; min-height: 0;
-    margin: 12px; margin-inline-start: 0;
+    display: flex; flex-direction: column; min-height: 0; flex: 1 1 42%;
+    margin: 12px 16px 0;
     border-radius: var(--radius); border: 1px solid var(--line);
     background: var(--surface-2); overflow: hidden;
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+  .export-settings {
+    overflow: auto; padding: 4px 16px 16px;
+    border-top: 1px solid var(--line); max-height: 48%;
   }
   .export-preview-label { padding: 12px 16px 8px; font-size: var(--sz-sm); font-weight: 600; color: var(--muted); flex-shrink: 0; }
   #expPreview { flex: 1; width: 100%; border: 0; min-height: 200px; background: transparent; }
@@ -535,15 +558,16 @@
       <input id="search" type="search" placeholder="חיפוש לפי שם" autocomplete="off" disabled aria-label="חיפוש">
     </div>
     <span class="topbar-divider" aria-hidden="true"></span>
-    <select id="typeFilter" title="סינון לפי סוג" disabled aria-label="סינון סוג">
-      <option value="all">כל הסוגים</option>
-      <option value="image">תמונות</option>
-      <option value="video">וידאו</option>
-      <option value="audio">שמע</option>
-      <option value="pdf">PDF</option>
-      <option value="text">טקסט וקוד</option>
-      <option value="other">אחר</option>
-    </select>
+    <div class="filter-menu">
+      <button id="typeFilterBtn" class="btn" type="button" title="סינון לפי סוג" disabled aria-expanded="false" aria-haspopup="true">סוג קובץ</button>
+      <div id="typeFilterPanel" class="filter-panel" hidden role="group" aria-label="סינון סוג">
+        <label class="filter-all"><input type="checkbox" id="typeFilterAll" checked> הכל</label>
+        <label><input type="checkbox" class="type-filter-cb" value="image"> תמונות</label>
+        <label><input type="checkbox" class="type-filter-cb" value="video"> וידאו</label>
+        <label><input type="checkbox" class="type-filter-cb" value="audio"> שמע</label>
+        <label><input type="checkbox" class="type-filter-cb" value="other"> אחר</label>
+      </div>
+    </div>
     <select id="sortBy" title="מיון" disabled aria-label="מיון">
       <option value="name">שם</option>
       <option value="size">גודל</option>
@@ -636,14 +660,26 @@
       <button id="expClose" class="btn icon ghost" type="button" title="סגירה (Esc)" aria-label="סגירה"></button>
     </div>
     <div class="export-body">
+      <div class="export-preview-wrap">
+        <div class="export-preview-label">תצוגה מקדימה</div>
+        <iframe id="expPreview" title="תצוגה מקדימה של הייצוא" sandbox="allow-same-origin"></iframe>
+      </div>
       <aside class="export-settings">
         <p class="hint">התצוגה המקדימה מתעדכנת לפי ההגדרות. פלט הטבלה נשאר כמו בפרויקט הישן.</p>
         <div class="panel-section">
           <h3>מה לייצא</h3>
           <label class="choice"><input type="radio" name="expScope" value="all" checked> כל הקבצים בתיקייה</label>
           <label class="choice" id="expScopeSelectedRow" hidden><input type="radio" name="expScope" value="selected"> רק פריטים שנבחרו</label>
-          <label class="choice"><input type="radio" name="expScope" value="audio"> רק קבצי שמע</label>
-          <label class="choice"><input type="radio" name="expScope" value="video"> רק קבצי וידאו</label>
+          <label class="choice" hidden><input type="radio" name="expScope" value="audio" id="expScopeLegacyAudio"> אודיו (בדיקות)</label>
+          <label class="choice" hidden><input type="radio" name="expScope" value="video" id="expScopeLegacyVideo"> וידאו (בדיקות)</label>
+        </div>
+        <div class="panel-section old-opts" id="expContentTypesSection">
+          <h3>סוגי תוכן בטבלה</h3>
+          <label class="choice"><input type="checkbox" id="expCtAll" checked> כל הסוגים</label>
+          <label class="choice"><input type="checkbox" class="exp-content-ct" value="audio"> שמע</label>
+          <label class="choice"><input type="checkbox" class="exp-content-ct" value="video"> וידאו</label>
+          <label class="choice"><input type="checkbox" class="exp-content-ct" value="other"> אחר (תמונות, מסמכים…)</label>
+          <p class="hint">ניתן לבחור כמה סוגים; כל שורה תסומן בתג כחול.</p>
         </div>
         <div class="panel-section">
           <h3>סוג תוכן</h3>
@@ -685,10 +721,6 @@
           </div>
         </div>
       </aside>
-      <div class="export-preview-wrap">
-        <div class="export-preview-label">תצוגה מקדימה</div>
-        <iframe id="expPreview" title="תצוגה מקדימה של הייצוא" sandbox="allow-same-origin"></iframe>
-      </div>
     </div>
     <div class="export-foot">
       <span id="expSummary" class="hint" style="flex:1;min-width:200px"></span>
@@ -819,7 +851,7 @@ const state = {
   sortBy: localStorage.getItem('lfe.sortBy') || 'name',
   sortDir: localStorage.getItem('lfe.sortDir') || 'asc',
   query: '',
-  typeFilter: 'all',
+  typeFilters: null, // null = הכל; Set של image|video|audio|other
   loadToken: 0,
   selected: new Set(), // מפתחות entryKey
   lastSelectedIndex: -1,
@@ -829,6 +861,50 @@ const exportUi = {
   out: localStorage.getItem('lfe.expOut') || 'html',
   previewToken: 0,
 };
+
+const durationCache = new Map(); // entryKey -> Promise<number|null>
+const EXPORT_TAG_LABELS = { audio: 'שמע', video: 'וידאו', other: 'אחר' };
+
+function filterBucket(kind) {
+  if (kind === 'image') return 'image';
+  if (kind === 'video') return 'video';
+  if (kind === 'audio') return 'audio';
+  return 'other';
+}
+function exportContentBucket(e) {
+  if (e.kind === 'audio') return 'audio';
+  if (e.kind === 'video') return 'video';
+  return 'other';
+}
+function typeFilterLabel() {
+  if (!state.typeFilters || !state.typeFilters.size) return 'סוג קובץ';
+  const names = { image: 'תמונות', video: 'וידאו', audio: 'שמע', other: 'אחר' };
+  const parts = [...state.typeFilters].map((k) => names[k]);
+  return parts.length > 2 ? `סוג (${parts.length})` : parts.join(' · ');
+}
+function updateTypeFilterBtnLabel() {
+  const b = $('#typeFilterBtn');
+  if (b) b.textContent = typeFilterLabel();
+}
+function readTypeFiltersFromUI() {
+  if ($('#typeFilterAll').checked) return null;
+  const set = new Set();
+  document.querySelectorAll('.type-filter-cb:checked').forEach((c) => set.add(c.value));
+  return set.size ? set : null;
+}
+function readExportContentTypes() {
+  if ($('#expCtAll') && $('#expCtAll').checked) return null;
+  const t = [...document.querySelectorAll('.exp-content-ct:checked')].map((c) => c.value);
+  return t.length ? t : null;
+}
+function effectiveExportScope(scopeRadio, contentTypes) {
+  if (scopeRadio === 'selected') return { scope: 'selected', types: contentTypes, multi: false };
+  if (scopeRadio === 'audio' || scopeRadio === 'video') return { scope: scopeRadio, types: null, multi: false };
+  if (!contentTypes) return { scope: 'all', types: null, multi: false };
+  if (contentTypes.length === 1 && contentTypes[0] === 'audio') return { scope: 'audio', types: contentTypes, multi: false };
+  if (contentTypes.length === 1 && contentTypes[0] === 'video') return { scope: 'video', types: contentTypes, multi: false };
+  return { scope: 'all', types: contentTypes, multi: true };
+}
 
 /* ---------------- utilities ---------------- */
 function formatSize(bytes) {
@@ -1057,6 +1133,7 @@ async function loadCurrent() {
     await fillFileMeta(entries);
     if (token !== state.loadToken) return;
     releaseUrls();
+    durationCache.clear();
     state.entries = entries;
     showApp();
     renderAll();
@@ -1075,7 +1152,7 @@ function entryKey(e) {
 function showApp() {
   $('#welcome').hidden = true;
   $('#app').hidden = false;
-  for (const id of ['btnUp', 'btnRefresh', 'search', 'typeFilter', 'sortBy', 'btnSortDir', 'btnView', 'btnExport']) $(('#' + id)).disabled = false;
+  for (const id of ['btnUp', 'btnRefresh', 'search', 'typeFilterBtn', 'sortBy', 'btnSortDir', 'btnView', 'btnExport']) $(('#' + id)).disabled = false;
   $('#fallbackInfo').hidden = state.root.kind !== 'snapshot';
   $('#folderStatsPanel').hidden = false;
   state.selected.clear();
@@ -1096,9 +1173,9 @@ function applyFilters() {
   const q = state.query.trim().toLowerCase();
   let list = state.entries.filter((e) => {
     if (q && !e.name.toLowerCase().includes(q)) return false;
-    if (state.typeFilter !== 'all') {
+    if (state.typeFilters && state.typeFilters.size) {
       if (e.isDir) return false;
-      if (e.kind !== state.typeFilter) return false;
+      if (!state.typeFilters.has(filterBucket(e.kind))) return false;
     }
     return true;
   });
@@ -1119,6 +1196,16 @@ function applyFilters() {
 }
 
 /* ---------------- rendering ---------------- */
+function renderLight() {
+  const t0 = performance.now();
+  applyFilters();
+  renderStats();
+  renderContent();
+  updateSortUI();
+  updateTypeFilterBtnLabel();
+  if (window.__lfe) window.__lfe.lastRenderMs = performance.now() - t0;
+}
+
 function renderAll() {
   applyFilters();
   renderCrumbs();
@@ -1126,6 +1213,7 @@ function renderAll() {
   renderSubdirs();
   renderContent();
   updateSortUI();
+  updateTypeFilterBtnLabel();
   $('#btnUp').disabled = state.path.length === 0;
 }
 
@@ -1254,7 +1342,7 @@ function handleRowClick(ev, e, index, list) {
     openEntry(e);
     return;
   }
-  renderAll();
+  renderLight();
 }
 
 function appendListRow(tbody, e, index, list) {
@@ -1291,21 +1379,18 @@ function renderList(list) {
     headerCell('שונה בתאריך', 'date', 'col-date'),
     headerCell('סוג', 'type')));
   const tbody = el('tbody');
-  if (list.length > 400) {
-    const hint = el('tr', { class: 'sel-hint' }, el('td', { colspan: '4', style: 'color:var(--muted);font-size:13px;padding:12px 14px', text: 'טוען רשימה ארוכה… Ctrl+לחיצה לבחירה, Shift+לחיצה לטווח' }));
-    tbody.append(hint);
+  if (list.length > 120) {
     let i = 0;
-    const CHUNK = 120;
+    const first = Math.min(100, list.length);
+    for (; i < first; i++) appendListRow(tbody, list[i], i, list);
+    const CHUNK = 160;
     const pump = () => {
       const end = Math.min(i + CHUNK, list.length);
       for (; i < end; i++) appendListRow(tbody, list[i], i, list);
       if (i < list.length) requestAnimationFrame(pump);
-      else {
-        if (hint.parentNode) hint.remove();
-        lazyLoadMedia(table.closest('#content') || document.getElementById('content'));
-      }
+      else lazyLoadMedia(table.closest('#content') || document.getElementById('content'));
     };
-    requestAnimationFrame(pump);
+  requestAnimationFrame(pump);
   } else {
     list.forEach((e, i) => appendListRow(tbody, e, i, list));
   }
@@ -1313,26 +1398,49 @@ function renderList(list) {
   return el('div', { class: 'table-wrap' }, table);
 }
 
+function appendGalleryCard(g, e) {
+  const pic = el('div', { class: 'pic' });
+  if (e.kind === 'image' && canThumb(e.name)) pic.append(el('img', { alt: e.name, dataset: { thumb: '1' }, loading: 'lazy' }));
+  else if (e.kind === 'video') {
+    pic.append(el('video', { muted: '', preload: 'metadata', dataset: { thumb: '1' } }));
+    pic.append(el('span', { class: 'play-overlay' }, uiIcon('play')));
+  } else pic.append(fileTypeIcon(e.kind));
+  const metaSub = el('div', { class: 'sub' });
+  if (e.isDir) metaSub.textContent = 'תיקייה';
+  else {
+    metaSub.append(ltrIsolate(formatSize(e.size)));
+    metaSub.append(document.createTextNode(' · '));
+    metaSub.append(ltrIsolate(formatDate(e.mtime)));
+  }
+  const card = el('div', { class: 'card' + (e.isDir ? ' dir' : ''), onclick: () => openEntry(e), title: e.name },
+    pic, el('div', { class: 'meta' }, el('div', { class: 'nm' }, bdiAuto(e.name)), metaSub));
+  card._entry = e;
+  g.append(card);
+}
+
+const GALLERY_INITIAL = 48;
 function renderGallery(list) {
   const g = el('div', { class: 'gallery' });
-  for (const e of list) {
-    const pic = el('div', { class: 'pic' });
-    if (e.kind === 'image' && canThumb(e.name)) pic.append(el('img', { alt: e.name, dataset: { thumb: '1' }, loading: 'lazy' }));
-    else if (e.kind === 'video') {
-      pic.append(el('video', { muted: '', preload: 'metadata', dataset: { thumb: '1' } }));
-      pic.append(el('span', { class: 'play-overlay' }, uiIcon('play')));
-    } else pic.append(fileTypeIcon(e.kind));
-    const metaSub = el('div', { class: 'sub' });
-    if (e.isDir) metaSub.textContent = 'תיקייה';
-    else {
-      metaSub.append(ltrIsolate(formatSize(e.size)));
-      metaSub.append(document.createTextNode(' · '));
-      metaSub.append(ltrIsolate(formatDate(e.mtime)));
-    }
-    const card = el('div', { class: 'card' + (e.isDir ? ' dir' : ''), onclick: () => openEntry(e), title: e.name },
-      pic, el('div', { class: 'meta' }, el('div', { class: 'nm' }, bdiAuto(e.name)), metaSub));
-    card._entry = e;
-    g.append(card);
+  const mount = el('div', { class: 'gallery-grid', style: 'display:contents' });
+  g.append(mount);
+  let shown = Math.min(GALLERY_INITIAL, list.length);
+  for (let i = 0; i < shown; i++) appendGalleryCard(mount, list[i]);
+  if (list.length > shown) {
+    const btn = el('button', {
+      class: 'btn',
+      type: 'button',
+      style: 'grid-column:1/-1;justify-self:center;margin:8px 0 4px',
+      text: `טען עוד (${list.length - shown} נוספים)`,
+      onclick: () => {
+        const next = Math.min(shown + GALLERY_INITIAL, list.length);
+        for (let i = shown; i < next; i++) appendGalleryCard(mount, list[i]);
+        shown = next;
+        btn.textContent = shown < list.length ? `טען עוד (${list.length - shown} נוספים)` : 'הוצגו כל הפריטים';
+        if (shown >= list.length) btn.disabled = true;
+        lazyLoadMedia(g.closest('#content') || $('#content'));
+      },
+    });
+    g.append(btn);
   }
   return g;
 }
@@ -1373,7 +1481,7 @@ function setSort(field) {
   else { state.sortBy = field; state.sortDir = 'asc'; }
   localStorage.setItem('lfe.sortBy', state.sortBy);
   localStorage.setItem('lfe.sortDir', state.sortDir);
-  renderAll();
+  renderLight();
 }
 
 /* ---------------- preview / lightbox ---------------- */
@@ -1629,13 +1737,21 @@ function oldFormatFileName(file, settings) {
 }
 
 // אורך של קובץ שמע/וידאו מתוך המטא דאטה בדפדפן (בפרויקט הישן רק mp3 ו mp4)
-async function oldDurationFor(e) {
+async function oldDurationFor(e, { allowFetch = true } = {}) {
   const ext = extOf(e.name);
   if (e.isDir || !(ext === 'mp3' || ext === 'mp4')) return null;
-  try { return await mediaDuration(await e.getFile(), ext === 'mp3' ? 'audio' : 'video'); } catch { return null; }
+  const key = entryKey(e);
+  if (durationCache.has(key)) return durationCache.get(key);
+  if (!allowFetch) return null;
+  const p = (async () => {
+    try { return await mediaDuration(await e.getFile(), ext === 'mp3' ? 'audio' : 'video'); } catch { return null; }
+  })();
+  durationCache.set(key, p);
+  return p;
 }
 
-function oldExportItems(scope, settings) {
+function oldExportItems(expCfg, settings) {
+  const scope = expCfg.scope;
   let items = state.entries.slice().sort((a, b) => {
     if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
     return a.name.localeCompare(b.name);
@@ -1649,8 +1765,12 @@ function oldExportItems(scope, settings) {
   if (scope === 'audio' || scope === 'video') {
     items = items.filter((e) => !e.isDir && oldMime(e).startsWith(scope + '/'));
     if (!items.length) return { items: [], error: `אין קבצי ${scope === 'audio' ? 'אודיו' : 'וידאו'} בתיקייה זו` };
+  } else if (expCfg.multi && expCfg.types) {
+    const set = new Set(expCfg.types);
+    items = items.filter((e) => e.isDir || set.has(exportContentBucket(e)));
+    if (!items.length) return { items: [], error: 'אין קבצים מהסוגים שנבחרו' };
   }
-  return { items, error: null };
+  return { items, error: null, multi: !!expCfg.multi, types: expCfg.types };
 }
 
 function oldExportStyles(settings) {
@@ -1771,25 +1891,48 @@ body {
 @media print { body { background: white; } .page { padding: 0; } .frame { box-shadow: none; padding: 0; width: auto; } }`;
 }
 
-async function buildOldExportRows(items, settings) {
+function exportRowTag(e, picked) {
+  if (!picked.multi || e.isDir) return '';
+  const b = exportContentBucket(e);
+  const label = EXPORT_TAG_LABELS[b] || '';
+  if (!label) return '';
+  return `<span class="filter-indicator" style="display:inline-block;margin-inline-start:8px;padding:0.15rem 0.5rem;font-size:0.75rem">${label}</span>`;
+}
+
+async function buildOldExportRows(items, settings, picked, { preview = false } = {}) {
   const rows = [];
   for (const e of items) {
-    const dur = await oldDurationFor(e);
+    const dur = await oldDurationFor(e, { allowFetch: !preview });
     const icon = e.isDir ? '📁' : oldFileIcon(oldMime(e));
-    rows.push(`<tr class="file-row${e.isDir ? ' directory' : ''}"><td><span class="file-icon">${icon}</span><span class="file-name"><span>${oldFormatFileName(e, settings)}</span></span></td><td>${e.isDir ? '-' : esc(oldFormatSize(e.size || 0))}</td><td>${esc(oldFormatDuration(dur))}</td></tr>`);
+    const tag = exportRowTag(e, picked);
+    rows.push(`<tr class="file-row${e.isDir ? ' directory' : ''}"><td><span class="file-icon">${icon}</span><span class="file-name"><span>${oldFormatFileName(e, settings)}</span>${tag}</span></td><td>${e.isDir ? '-' : esc(oldFormatSize(e.size || 0))}</td><td>${esc(oldFormatDuration(dur))}</td></tr>`);
   }
   if (!rows.length) rows.push('<tr><td colspan="3" class="empty-state">אין קבצים להצגה</td></tr>');
   return rows;
 }
 
-async function buildOldExport(scope, persistSettings = true) {
+function readExportScopeConfig() {
+  const scopeRadio = document.querySelector('input[name="expScope"]:checked').value;
+  const contentTypes = readExportContentTypes();
+  return effectiveExportScope(scopeRadio, contentTypes);
+}
+
+async function buildOldExport(expCfg, persistSettings = true, opts = {}) {
   const settings = readOldExportForm();
   if (persistSettings) saveOldExportSettings(settings);
-  const picked = oldExportItems(scope, settings);
+  const picked = oldExportItems(expCfg, settings);
   if (picked.error) { if (persistSettings) toast(picked.error, true); return null; }
-  const items = picked.items;
-  const rows = await buildOldExportRows(items, settings);
-  const indicator = scope === 'audio' ? '<div class="filter-indicator">קבצי שמע</div>' : scope === 'video' ? '<div class="filter-indicator">קבצי וידאו</div>' : '';
+  let items = picked.items;
+  const previewTrunc = opts.preview && picked.items.length > 48;
+  if (previewTrunc) items = items.slice(0, 48);
+  const rows = await buildOldExportRows(items, settings, picked, opts);
+  let indicator = '';
+  if (expCfg.scope === 'audio') indicator = '<div class="filter-indicator">קבצי שמע</div>';
+  else if (expCfg.scope === 'video') indicator = '<div class="filter-indicator">קבצי וידאו</div>';
+  else if (picked.multi && picked.types) {
+    indicator = picked.types.map((t) => `<div class="filter-indicator">${EXPORT_TAG_LABELS[t] || t}</div>`).join('');
+  }
+  const scope = expCfg.scope;
   const folderName = currentFolderName();
   const html = `<!DOCTYPE html>
 <html lang="he" dir="rtl">
@@ -1807,7 +1950,7 @@ ${oldExportStyles(settings)}
   <div class="header-group">
     <div class="folder-info">
       <div class="folder-name">${esc(folderName)}</div>
-      <div class="files-count">מספר קבצים: ${items.length}</div>${indicator}
+      <div class="files-count">מספר קבצים: ${picked.items.length}</div>${indicator}${previewTrunc ? '<p style="font-size:0.8rem;color:#64748b;margin-top:4px">תצוגה מקדימה: 48 פריטים ראשונים</p>' : ''}
     </div>
     <div class="table-headers">
       <div class="header-cell">שם</div>
@@ -1932,7 +2075,7 @@ function setExpOutFormat(out) {
 let previewTimer = 0;
 function scheduleExportPreview() {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(updateExportPreview, 280);
+  previewTimer = setTimeout(updateExportPreview, 120);
 }
 
 async function updateExportPreview() {
@@ -1943,9 +2086,9 @@ async function updateExportPreview() {
     frame.srcdoc = '<!DOCTYPE html><html lang="he" dir="rtl"><body style="font-family:Segoe UI;padding:16px;color:#64748b">תצוגה מקדימה זמינה לטבלת התיעוד. בגלריה התצוגה תיווצר בשמירה.</body></html>';
     return;
   }
-  const scope = document.querySelector('input[name="expScope"]:checked').value;
+  const expCfg = readExportScopeConfig();
   const token = ++exportUi.previewToken;
-  const res = await buildOldExport(scope, false);
+  const res = await buildOldExport(expCfg, false, { preview: true });
   if (!res || token !== exportUi.previewToken) return;
   frame.srcdoc = res.html;
 }
@@ -1959,7 +2102,7 @@ function oldExportFileName(folderName, scope, ext) {
 
 async function runExport() {
   const mode = document.querySelector('input[name="expMode"]:checked').value;
-  const scope = document.querySelector('input[name="expScope"]:checked').value;
+  const expCfg = readExportScopeConfig();
   const out = getExpOutFormat();
   if (mode !== 'old' && out !== 'html') {
     toast('תמונת PNG/JPG זמינה רק לטבלת התיעוד', true);
@@ -1969,7 +2112,7 @@ async function runExport() {
   setLoading(true);
   try {
     if (mode === 'old') {
-      const res = await buildOldExport(scope);
+      const res = await buildOldExport(expCfg);
       if (!res) return;
       if (out === 'html') {
         const blob = new Blob([res.html], { type: 'text/html;charset=utf-8' });
@@ -1995,10 +2138,10 @@ async function runExport() {
 async function copyExportHtml() {
   const mode = document.querySelector('input[name="expMode"]:checked').value;
   if (mode !== 'old') { toast('העתקת HTML זמינה לטבלת התיעוד', true); return; }
-  const scope = document.querySelector('input[name="expScope"]:checked').value;
+  const expCfg = readExportScopeConfig();
   setLoading(true);
   try {
-    const res = await buildOldExport(scope, false);
+    const res = await buildOldExport(expCfg, false);
     if (!res) return;
     await copyText(res.html);
   } finally {
@@ -2115,8 +2258,9 @@ async function openExportDialog() {
   $('#expSummary').textContent = `בתיקייה: ${state.entries.length} פריטים · ${audio} שמע · ${video} וידאו` + (state.selected.size ? ` · ${state.selected.size} נבחרו` : '');
   const gallery = document.querySelector('input[name="expMode"]:checked').value === 'both';
   document.querySelectorAll('.gallery-opts').forEach((n) => { n.hidden = !gallery; });
-  document.querySelectorAll('.old-opts').forEach((n) => { n.hidden = gallery; });
-  document.querySelectorAll('input[name="expScope"]').forEach((n) => { n.disabled = gallery && n.value !== 'all'; });
+  document.querySelectorAll('.export-settings .panel-section.old-opts').forEach((n) => { n.hidden = gallery; });
+  const ctSec = $('#expContentTypesSection');
+  if (ctSec) ctSec.hidden = gallery;
   $('#exportOverlay').hidden = false;
   scheduleExportPreview();
 }
@@ -2154,11 +2298,35 @@ function initEvents() {
     if (state.root && state.root.kind === 'snapshot') { toast('במצב גיבוי צריך לבחור את התיקייה מחדש כדי לרענן'); $('#dirInput').click(); return; }
     await loadCurrent();
   });
-  $('#search').addEventListener('input', (e) => { state.query = e.target.value; renderAll(); });
-  $('#typeFilter').addEventListener('change', (e) => { state.typeFilter = e.target.value; renderAll(); });
-  $('#sortBy').addEventListener('change', (e) => { state.sortBy = e.target.value; localStorage.setItem('lfe.sortBy', state.sortBy); renderAll(); });
-  $('#btnSortDir').addEventListener('click', () => { state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem('lfe.sortDir', state.sortDir); renderAll(); });
-  $('#btnView').addEventListener('click', () => { state.view = state.view === 'gallery' ? 'list' : 'gallery'; localStorage.setItem('lfe.view', state.view); renderContent(); updateSortUI(); });
+  $('#search').addEventListener('input', (e) => { state.query = e.target.value; renderLight(); });
+  const typePanel = $('#typeFilterPanel');
+  $('#typeFilterBtn').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const open = typePanel.hidden;
+    typePanel.hidden = !open;
+    $('#typeFilterBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', (ev) => {
+    if (typePanel && !ev.target.closest('.filter-menu')) typePanel.hidden = true;
+  });
+  const syncTypeFilters = () => {
+    state.typeFilters = readTypeFiltersFromUI();
+    renderLight();
+  };
+  $('#typeFilterAll').addEventListener('change', () => {
+    if ($('#typeFilterAll').checked) document.querySelectorAll('.type-filter-cb').forEach((c) => { c.checked = false; });
+    syncTypeFilters();
+  });
+  document.querySelectorAll('.type-filter-cb').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) $('#typeFilterAll').checked = false;
+      else if (!document.querySelector('.type-filter-cb:checked')) $('#typeFilterAll').checked = true;
+      syncTypeFilters();
+    });
+  });
+  $('#sortBy').addEventListener('change', (e) => { state.sortBy = e.target.value; localStorage.setItem('lfe.sortBy', state.sortBy); renderLight(); });
+  $('#btnSortDir').addEventListener('click', () => { state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem('lfe.sortDir', state.sortDir); renderLight(); });
+  $('#btnView').addEventListener('click', () => { state.view = state.view === 'gallery' ? 'list' : 'gallery'; localStorage.setItem('lfe.view', state.view); renderLight(); });
 
   $('#btnExport').addEventListener('click', openExportDialog);
   $('#btnTheme').addEventListener('click', toggleTheme);
@@ -2170,11 +2338,26 @@ function initEvents() {
   const onExpFormChange = () => {
     const gallery = document.querySelector('input[name="expMode"]:checked').value === 'both';
     document.querySelectorAll('.gallery-opts').forEach((n) => { n.hidden = !gallery; });
-    document.querySelectorAll('.old-opts').forEach((n) => { n.hidden = gallery; });
     document.querySelectorAll('.export-settings .panel-section.old-opts').forEach((n) => { n.hidden = gallery; });
-    document.querySelectorAll('input[name="expScope"]').forEach((n) => { n.disabled = gallery && n.value !== 'all'; });
+    const ctSec = $('#expContentTypesSection');
+    if (ctSec) ctSec.hidden = gallery;
     scheduleExportPreview();
   };
+  $('#expCtAll').addEventListener('change', () => {
+    if ($('#expCtAll').checked) document.querySelectorAll('.exp-content-ct').forEach((c) => { c.checked = false; });
+    scheduleExportPreview();
+  });
+  document.querySelectorAll('.exp-content-ct').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      if (cb.checked) $('#expCtAll').checked = false;
+      else if (!document.querySelector('.exp-content-ct:checked')) $('#expCtAll').checked = true;
+      document.querySelectorAll('input[name="expScope"]').forEach((r) => {
+        if (r.value === 'audio' || r.value === 'video') r.checked = false;
+      });
+      if (document.querySelector('input[name="expScope"][value="all"]')) document.querySelector('input[name="expScope"][value="all"]').checked = true;
+      scheduleExportPreview();
+    });
+  });
   document.querySelectorAll('input[name="expMode"]').forEach((r) => r.addEventListener('change', onExpFormChange));
   document.querySelectorAll('input[name="expScope"]').forEach((r) => r.addEventListener('change', onExpFormChange));
   ['expWName', 'expWSize', 'expWDur', 'expBorder', 'expRadius', 'expPad'].forEach((id) => {
@@ -2253,7 +2436,7 @@ initEvents();
 initWelcome();
 
 // חשיפה לבדיקות
-window.__lfe = { state, openSnapshotRoot, openFsRoot };
+window.__lfe = { state, openSnapshotRoot, openFsRoot, renderLight, renderAll, durationCache };
 </script>
 </body>
 </html>

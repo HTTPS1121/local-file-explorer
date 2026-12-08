@@ -39,6 +39,10 @@ async def main():
             await page.set_input_files("#dirInput", D)
             await page.wait_for_selector("#app:not([hidden])")
             await page.wait_for_timeout(900)
+            if suffix == "-1280":
+                await page.click("#typeFilterBtn")
+                await page.wait_for_timeout(200)
+                await shot(page, "/docs/ui-filter-open.png")
             await shot(page, f"/docs/ui-main-list{suffix}.png")
             await page.click("#btnView")
             await page.wait_for_timeout(700)

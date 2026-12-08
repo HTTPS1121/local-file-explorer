@@ -50,11 +50,14 @@ async def run_mode(p, url, label, disable_fs=False, browser_name='chromium'):
     check(f'{label}: search "photo"', n == 3, str(n))
     await page.fill('#search', '')
     # type filter images
-    await page.select_option('#typeFilter', 'image')
+    await page.click('#typeFilterBtn')
+    await page.locator('#typeFilterAll').uncheck()
+    await page.check('#typeFilterPanel input[value="image"]')
     await page.wait_for_timeout(200)
     n = await page.locator('#content tbody tr').count()
     check(f'{label}: filter images', n == 6, str(n))
-    await page.select_option('#typeFilter', 'all')
+    await page.check('#typeFilterAll')
+    await page.wait_for_timeout(200)
 
     # sort by size desc
     await page.select_option('#sortBy', 'size')

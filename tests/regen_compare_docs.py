@@ -44,7 +44,21 @@ async def export_new_html(scope):
         await page.wait_for_timeout(900)
         await page.click("#btnExport")
         await page.wait_for_selector("#exportOverlay:not([hidden])")
-        await page.check(f'input[name="expScope"][value="{scope}"]')
+        await page.evaluate(
+            """(scope) => {
+              document.querySelectorAll('input[name="expScope"]').forEach((r) => {
+                r.checked = r.value === scope;
+              });
+              if (scope === 'audio' || scope === 'video') {
+                const all = document.getElementById('expCtAll');
+                if (all) all.checked = false;
+                document.querySelectorAll('.exp-content-ct').forEach((c) => {
+                  c.checked = c.value === scope;
+                });
+              }
+            }""",
+            scope,
+        )
         async with page.expect_download() as dl:
             await page.click("#expGo")
         html = f"/tmp/regen_export_{scope}.html"
