@@ -92,6 +92,19 @@ async def main():
         row_tags = await frame.locator("tbody .filter-indicator").count()
         check("export multi: row tags", row_tags >= 3, str(row_tags))
 
+        preview_frame = await page.query_selector("#expPreview")
+        pfr = await preview_frame.content_frame()
+        cols_ok = await pfr.evaluate(
+            """() => {
+              const w = document.documentElement.clientWidth;
+              return [...document.querySelectorAll('.header-cell')].every((c) => {
+                const r = c.getBoundingClientRect();
+                return r.left >= 0 && r.right <= w + 1;
+              });
+            }"""
+        )
+        check("export preview: all header columns visible in iframe", cols_ok, str(cols_ok))
+
         await b.close()
 
     passed = sum(1 for _, ok, _ in results if ok)

@@ -459,7 +459,10 @@
     min-height: 0;
   }
   .export-preview-label { padding: 12px 16px 8px; font-size: var(--sz-sm); font-weight: 600; color: var(--muted); flex-shrink: 0; }
-  #expPreview { flex: 1 1 auto; width: 100%; border: 0; min-height: 220px; height: 100%; background: transparent; display: block; }
+  #expPreview {
+    flex: 1 1 auto; width: 100%; border: 0; min-height: 220px; height: 100%;
+    background: transparent; display: block; overflow: hidden;
+  }
 
   .panel-section { padding: 14px 0; border-top: 1px solid var(--line); }
   .panel-section:first-child { border-top: 0; }
@@ -2097,6 +2100,8 @@ function scheduleExportPreview() {
   previewTimer = setTimeout(updateExportPreview, 120);
 }
 
+const EXPORT_TABLE_WIDTH = 752;
+
 function fitExportPreviewFrame() {
   const frame = $('#expPreview');
   if (!frame) return;
@@ -2104,20 +2109,71 @@ function fitExportPreviewFrame() {
     const doc = frame.contentDocument;
     if (!doc) return;
     doc.documentElement.style.zoom = '';
+    let style = doc.getElementById('lfe-preview-fit');
+    if (!style) {
+      style = doc.createElement('style');
+      style.id = 'lfe-preview-fit';
+      style.textContent = [
+        'html,body{margin:0;padding:0;overflow:hidden;height:auto;width:100%;}',
+        '.page{margin:0;padding:0;width:100%;overflow:hidden;}',
+        '.lfe-preview-slot{width:100%;overflow:hidden;}',
+        '.lfe-preview-zoom{display:block;margin-inline-start:auto;margin-inline-end:0;}',
+        `.frame{width:${EXPORT_TABLE_WIDTH}px!important;max-width:${EXPORT_TABLE_WIDTH}px!important;margin:0;}`,
+      ].join('');
+      doc.head.append(style);
+    }
     const inner = doc.querySelector('.frame');
-    if (!inner) return;
-    const pad = 6;
-    const avail = frame.clientWidth - pad;
-    const contentW = inner.getBoundingClientRect().width || inner.offsetWidth || 752;
-    if (contentW > avail && avail > 40) doc.documentElement.style.zoom = String(avail / contentW);
+    const page = doc.querySelector('.page');
+    if (!inner || !page) return;
+    let slot = page.querySelector('.lfe-preview-slot');
+    if (!slot) {
+      slot = doc.createElement('div');
+      slot.className = 'lfe-preview-slot';
+      page.replaceChildren(slot);
+    }
+    let zoomWrap = slot.querySelector('.lfe-preview-zoom');
+    if (!zoomWrap) {
+      zoomWrap = doc.createElement('div');
+      zoomWrap.className = 'lfe-preview-zoom';
+      slot.appendChild(zoomWrap);
+    }
+    if (inner.parentElement !== zoomWrap) zoomWrap.appendChild(inner);
+    inner.style.width = EXPORT_TABLE_WIDTH + 'px';
+    inner.style.maxWidth = EXPORT_TABLE_WIDTH + 'px';
+    inner.style.transform = '';
+    const avail = frame.clientWidth - 10;
+    if (avail < 48) return;
+    const scale = Math.min(1, avail / EXPORT_TABLE_WIDTH);
+    zoomWrap.style.zoom = String(scale);
+    zoomWrap.style.width = EXPORT_TABLE_WIDTH + 'px';
+    slot.style.height = Math.ceil(inner.offsetHeight * scale) + 'px';
+    void inner.offsetHeight;
   } catch (_) { /* sandbox */ }
+}
+
+function bindExportPreviewResize() {
+  const wrap = document.querySelector('.export-preview-wrap');
+  const frame = $('#expPreview');
+  if (!wrap || !frame || wrap._lfeRo) return;
+  const ro = new ResizeObserver(() => {
+    if ($('#exportOverlay').hidden) return;
+    requestAnimationFrame(fitExportPreviewFrame);
+  });
+  ro.observe(wrap);
+  wrap._lfeRo = ro;
 }
 
 async function updateExportPreview() {
   const mode = document.querySelector('input[name="expMode"]:checked').value;
   const frame = $('#expPreview');
   if (!frame) return;
-  frame.onload = () => { requestAnimationFrame(fitExportPreviewFrame); };
+  bindExportPreviewResize();
+  frame.onload = () => {
+    const doc = frame.contentDocument;
+    const run = () => requestAnimationFrame(() => requestAnimationFrame(fitExportPreviewFrame));
+    if (doc && doc.fonts && doc.fonts.ready) doc.fonts.ready.then(run);
+    else run();
+  };
   if (mode !== 'old') {
     frame.srcdoc = '<!DOCTYPE html><html lang="he" dir="rtl"><body style="font-family:Segoe UI;padding:16px;color:#64748b">תצוגה מקדימה זמינה לטבלת התיעוד. בגלריה התצוגה תיווצר בשמירה.</body></html>';
     return;
