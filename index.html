@@ -155,7 +155,8 @@ button:disabled { cursor: default; opacity: 0.4; }
   margin-top: 20px; padding: 12px 16px; border-radius: var(--radius);
   background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; text-align: right;
 }
-.landing-recents { margin-top: 40px; text-align: right; }
+.landing-recents { margin-top: 40px; text-align: center; }
+.landing-recents:empty { display: none; margin: 0; }
 .ui-icon.xl { width: 48px; height: 48px; color: var(--accent); margin: 0 auto; display: block; }
 
 /* —— Explorer —— */
@@ -221,26 +222,40 @@ button:disabled { cursor: default; opacity: 0.4; }
 .cmd-bar-center { flex: 1 1 200px; min-width: 0; }
 .cmd-bar-end { margin-inline-start: auto; }
 
-.view-switcher {
-  display: inline-flex; align-items: center;
+button.view-switcher {
+  display: inline-flex; align-items: stretch;
   padding: 2px;
+  margin: 0;
+  min-height: 32px;
   background: var(--bg-subtle);
   border: 1px solid var(--line);
   border-radius: 8px;
   gap: 0;
+  font-weight: inherit;
 }
-.view-switcher__label {
-  font-size: 11px; font-weight: 500;
-  padding: 0 10px;
+button.view-switcher:disabled { opacity: 0.4; }
+.view-seg {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px; font-weight: 500;
   color: var(--ink-tertiary);
-  transition: color 0.15s;
+  pointer-events: none;
 }
-.view-switcher[data-mode="list"] .view-switcher__label[data-for="list"],
-.view-switcher[data-mode="gallery"] .view-switcher__label[data-for="gallery"] {
+.view-seg .ui-icon { width: 14px; height: 14px; opacity: 0.75; }
+.view-seg__text { line-height: 1; }
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"],
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   color: var(--ink);
   font-weight: 600;
 }
-.view-switcher__toggle { border: none; background: var(--surface); box-shadow: var(--shadow-sm); margin: 0 2px; }
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"] .ui-icon,
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon {
+  opacity: 1;
+  color: var(--accent);
+}
 
 .filter-chips-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -399,12 +414,15 @@ button:disabled { cursor: default; opacity: 0.4; }
 .card .meta .sub-mono {
   display: block;
   font-size: 10px;
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
   text-align: end;
+  max-width: 100%;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .play-overlay {
   position: absolute; inset: 0;
@@ -591,11 +609,10 @@ button:disabled { cursor: default; opacity: 0.4; }
       <div class="cmd-bar-start">
         <button id="btnUp" class="ctrl ctrl--icon" type="button" title="תיקייה למעלה (Backspace)" disabled aria-label="למעלה"></button>
         <button id="btnRefresh" class="ctrl ctrl--icon" type="button" title="רענון" disabled aria-label="רענון"></button>
-        <div class="view-switcher" aria-label="תצוגה">
-          <span class="view-switcher__label" data-for="list">רשימה</span>
-          <button id="btnView" class="view-switcher__toggle ctrl ctrl--icon" type="button" title="החלפת תצוגה (V)" disabled aria-label="תצוגה"></button>
-          <span class="view-switcher__label" data-for="gallery">גלריה</span>
-        </div>
+        <button id="btnView" class="view-switcher" type="button" title="החלפת תצוגה (V)" disabled aria-label="תצוגה">
+          <span class="view-seg" data-for="list"></span>
+          <span class="view-seg" data-for="gallery"></span>
+        </button>
       </div>
       <div class="cmd-bar-center">
         <div class="filter-chips-wrap">
@@ -840,6 +857,7 @@ function decorateToolbar() {
   setIconButton($('#lbNext'), 'chevNext');
   if ($('#lbDownload') && !$('#lbDownload').querySelector('.ui-icon')) $('#lbDownload').prepend(uiIcon('download'));
   updateSortUI();
+  paintViewSwitcher();
 }
 
 const HAS_FS_ACCESS = typeof window.showDirectoryPicker === 'function';
@@ -939,6 +957,13 @@ function formatDate(ms) {
   const d = new Date(ms);
   const p = (n) => String(n).padStart(2, '0');
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function formatDateShort(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${yy} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 function formatDuration(sec) {
   if (!sec || !isFinite(sec)) return '';
@@ -1303,12 +1328,7 @@ async function renderRecent() {
   for (const box of targets) {
     box.replaceChildren();
     if (box.id === 'welcomeRecent' && list.length) box.append(el('h3', { text: 'תיקיות אחרונות', style: 'font-size:14px;color:var(--muted)' }));
-    if (!list.length) {
-      if (box.id === 'welcomeRecent') {
-        box.append(el('div', { class: 'empty-small', text: HAS_FS_ACCESS ? 'עדיין אין תיקיות אחרונות' : 'זמין רק בכרום או באדג׳' }));
-      }
-      continue;
-    }
+    if (!list.length) continue;
     for (const r of list) {
       const item = el('div', { class: 'recent-item' },
         uiIcon('folderOpen'),
@@ -1432,7 +1452,7 @@ function appendGalleryCard(g, e) {
   const metaSub = el('div', { class: 'sub' });
   if (e.isDir) metaSub.textContent = 'תיקייה';
   else {
-    const line = `${formatSize(e.size)} · ${formatDate(e.mtime)}`;
+    const line = `${formatSize(e.size)} · ${formatDateShort(e.mtime)}`;
     const b = document.createElement('bdi');
     b.dir = 'ltr';
     b.className = 'sub-mono';
@@ -1497,13 +1517,24 @@ function lazyLoadMedia(container) {
   container.querySelectorAll('[data-thumb]').forEach((n) => thumbObserver.observe(n));
 }
 
+function paintViewSwitcher() {
+  const vs = $('#btnView');
+  if (!vs || !vs.classList.contains('view-switcher')) return;
+  const listSeg = vs.querySelector('.view-seg[data-for="list"]');
+  const galSeg = vs.querySelector('.view-seg[data-for="gallery"]');
+  if (listSeg && !listSeg.dataset.ready) {
+    listSeg.replaceChildren(uiIcon('list'), el('span', { class: 'view-seg__text', text: 'רשימה' }));
+    galSeg.replaceChildren(uiIcon('grid'), el('span', { class: 'view-seg__text', text: 'גלריה' }));
+    listSeg.dataset.ready = '1';
+    galSeg.dataset.ready = '1';
+  }
+  vs.dataset.mode = state.view;
+  vs.title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה (V)' : 'מעבר לתצוגת גלריה (V)';
+}
 function updateSortUI() {
   $('#sortBy').value = state.sortBy;
-  setIconButton($('#btnView'), state.view === 'gallery' ? 'list' : 'grid');
-  $('#btnView').title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה' : 'מעבר לתצוגת גלריה';
+  paintViewSwitcher();
   setIconButton($('#btnSortDir'), state.sortDir === 'asc' ? 'sortAsc' : 'sortDesc');
-  const vs = document.querySelector('.view-switcher');
-  if (vs) vs.dataset.mode = state.view;
 }
 function setSort(field) {
   if (state.sortBy === field) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';

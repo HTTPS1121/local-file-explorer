@@ -103,6 +103,7 @@ function decorateToolbar() {
   setIconButton($('#lbNext'), 'chevNext');
   if ($('#lbDownload') && !$('#lbDownload').querySelector('.ui-icon')) $('#lbDownload').prepend(uiIcon('download'));
   updateSortUI();
+  paintViewSwitcher();
 }
 
 const HAS_FS_ACCESS = typeof window.showDirectoryPicker === 'function';
@@ -202,6 +203,13 @@ function formatDate(ms) {
   const d = new Date(ms);
   const p = (n) => String(n).padStart(2, '0');
   return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function formatDateShort(ms) {
+  if (!ms) return '';
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${yy} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 function formatDuration(sec) {
   if (!sec || !isFinite(sec)) return '';
@@ -566,12 +574,7 @@ async function renderRecent() {
   for (const box of targets) {
     box.replaceChildren();
     if (box.id === 'welcomeRecent' && list.length) box.append(el('h3', { text: 'תיקיות אחרונות', style: 'font-size:14px;color:var(--muted)' }));
-    if (!list.length) {
-      if (box.id === 'welcomeRecent') {
-        box.append(el('div', { class: 'empty-small', text: HAS_FS_ACCESS ? 'עדיין אין תיקיות אחרונות' : 'זמין רק בכרום או באדג׳' }));
-      }
-      continue;
-    }
+    if (!list.length) continue;
     for (const r of list) {
       const item = el('div', { class: 'recent-item' },
         uiIcon('folderOpen'),
@@ -695,7 +698,7 @@ function appendGalleryCard(g, e) {
   const metaSub = el('div', { class: 'sub' });
   if (e.isDir) metaSub.textContent = 'תיקייה';
   else {
-    const line = `${formatSize(e.size)} · ${formatDate(e.mtime)}`;
+    const line = `${formatSize(e.size)} · ${formatDateShort(e.mtime)}`;
     const b = document.createElement('bdi');
     b.dir = 'ltr';
     b.className = 'sub-mono';
@@ -760,13 +763,24 @@ function lazyLoadMedia(container) {
   container.querySelectorAll('[data-thumb]').forEach((n) => thumbObserver.observe(n));
 }
 
+function paintViewSwitcher() {
+  const vs = $('#btnView');
+  if (!vs || !vs.classList.contains('view-switcher')) return;
+  const listSeg = vs.querySelector('.view-seg[data-for="list"]');
+  const galSeg = vs.querySelector('.view-seg[data-for="gallery"]');
+  if (listSeg && !listSeg.dataset.ready) {
+    listSeg.replaceChildren(uiIcon('list'), el('span', { class: 'view-seg__text', text: 'רשימה' }));
+    galSeg.replaceChildren(uiIcon('grid'), el('span', { class: 'view-seg__text', text: 'גלריה' }));
+    listSeg.dataset.ready = '1';
+    galSeg.dataset.ready = '1';
+  }
+  vs.dataset.mode = state.view;
+  vs.title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה (V)' : 'מעבר לתצוגת גלריה (V)';
+}
 function updateSortUI() {
   $('#sortBy').value = state.sortBy;
-  setIconButton($('#btnView'), state.view === 'gallery' ? 'list' : 'grid');
-  $('#btnView').title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה' : 'מעבר לתצוגת גלריה';
+  paintViewSwitcher();
   setIconButton($('#btnSortDir'), state.sortDir === 'asc' ? 'sortAsc' : 'sortDesc');
-  const vs = document.querySelector('.view-switcher');
-  if (vs) vs.dataset.mode = state.view;
 }
 function setSort(field) {
   if (state.sortBy === field) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';

@@ -147,7 +147,8 @@ button:disabled { cursor: default; opacity: 0.4; }
   margin-top: 20px; padding: 12px 16px; border-radius: var(--radius);
   background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; text-align: right;
 }
-.landing-recents { margin-top: 40px; text-align: right; }
+.landing-recents { margin-top: 40px; text-align: center; }
+.landing-recents:empty { display: none; margin: 0; }
 .ui-icon.xl { width: 48px; height: 48px; color: var(--accent); margin: 0 auto; display: block; }
 
 /* —— Explorer —— */
@@ -213,26 +214,40 @@ button:disabled { cursor: default; opacity: 0.4; }
 .cmd-bar-center { flex: 1 1 200px; min-width: 0; }
 .cmd-bar-end { margin-inline-start: auto; }
 
-.view-switcher {
-  display: inline-flex; align-items: center;
+button.view-switcher {
+  display: inline-flex; align-items: stretch;
   padding: 2px;
+  margin: 0;
+  min-height: 32px;
   background: var(--bg-subtle);
   border: 1px solid var(--line);
   border-radius: 8px;
   gap: 0;
+  font-weight: inherit;
 }
-.view-switcher__label {
-  font-size: 11px; font-weight: 500;
-  padding: 0 10px;
+button.view-switcher:disabled { opacity: 0.4; }
+.view-seg {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px; font-weight: 500;
   color: var(--ink-tertiary);
-  transition: color 0.15s;
+  pointer-events: none;
 }
-.view-switcher[data-mode="list"] .view-switcher__label[data-for="list"],
-.view-switcher[data-mode="gallery"] .view-switcher__label[data-for="gallery"] {
+.view-seg .ui-icon { width: 14px; height: 14px; opacity: 0.75; }
+.view-seg__text { line-height: 1; }
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"],
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   color: var(--ink);
   font-weight: 600;
 }
-.view-switcher__toggle { border: none; background: var(--surface); box-shadow: var(--shadow-sm); margin: 0 2px; }
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"] .ui-icon,
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon {
+  opacity: 1;
+  color: var(--accent);
+}
 
 .filter-chips-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -391,12 +406,15 @@ button:disabled { cursor: default; opacity: 0.4; }
 .card .meta .sub-mono {
   display: block;
   font-size: 10px;
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
   text-align: end;
+  max-width: 100%;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .play-overlay {
   position: absolute; inset: 0;
