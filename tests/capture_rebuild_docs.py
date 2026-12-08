@@ -60,6 +60,12 @@ async def main():
             await page.locator(".export-shell").screenshot(
                 path=f"{OUT}/export-modal-{suffix}.png", animations="disabled"
             )
+            if suffix == "1280":
+                await page.locator("#expAdvanced").evaluate("el => el.open = true")
+                await page.wait_for_timeout(200)
+                await page.locator(".export-shell").screenshot(
+                    path=f"{OUT}/export-modal-advanced-1280.png", animations="disabled"
+                )
             await ctx.close()
 
         # dark mode — main list + gallery (folder loaded)

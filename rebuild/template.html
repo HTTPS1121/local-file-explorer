@@ -113,58 +113,90 @@
           <iframe id="expPreview" title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>
         </div>
         <aside class="export-settings">
-          <div class="panel-section">
-            <h3>מה לייצא</h3>
-            <label class="choice"><input type="radio" name="expScope" value="all" checked> כל הקבצים בתיקייה</label>
-            <label class="choice" id="expScopeSelectedRow" hidden><input type="radio" name="expScope" value="selected"> פריטים שנבחרו</label>
-            <label class="choice" hidden><input type="radio" name="expScope" value="audio" id="expScopeLegacyAudio"> אודיו (בדיקות)</label>
-            <label class="choice" hidden><input type="radio" name="expScope" value="video" id="expScopeLegacyVideo"> וידאו (בדיקות)</label>
+          <input type="radio" name="expScope" value="all" checked hidden>
+          <input type="radio" name="expScope" value="selected" hidden id="expScopeSelectedRadio">
+          <input type="radio" name="expScope" value="audio" hidden id="expScopeLegacyAudio">
+          <input type="radio" name="expScope" value="video" hidden id="expScopeLegacyVideo">
+          <input type="checkbox" class="exp-content-ct" value="audio" id="expCtAudio" checked hidden>
+          <input type="checkbox" class="exp-content-ct" value="video" id="expCtVideo" checked hidden>
+          <input type="checkbox" class="exp-content-ct" value="other" id="expCtOther" checked hidden>
+          <input type="radio" name="expMode" value="old" checked hidden id="expModeOld">
+          <input type="radio" name="expMode" value="both" hidden id="expModeBoth">
+
+          <div class="panel-section panel-section--tight" id="expScopeSelectedSection" hidden>
+            <label class="choice choice--compact">
+              <input type="checkbox" id="expSelectedOnly">
+              <span id="expSelectedLbl">ייצוא פריטים שנבחרו</span>
+            </label>
           </div>
-          <div class="panel-section old-opts" id="expContentTypesSection">
-            <h3>סוגי תוכן בטבלה</h3>
-            <label class="choice"><input type="checkbox" id="expCtAll" checked> כל הסוגים</label>
-            <label class="choice"><input type="checkbox" class="exp-content-ct" value="audio"> שמע</label>
-            <label class="choice"><input type="checkbox" class="exp-content-ct" value="video"> וידאו</label>
-            <label class="choice"><input type="checkbox" class="exp-content-ct" value="other"> אחר</label>
-          </div>
-          <div class="panel-section">
-            <h3>סוג ייצוא</h3>
-            <label class="choice"><input type="radio" name="expMode" value="old" checked> טבלת תיעוד</label>
-            <label class="choice"><input type="radio" name="expMode" value="both"> גלריה + רשימה</label>
-            <label class="choice gallery-opts" hidden><input type="checkbox" id="expRecursive"> תת־תיקיות</label>
-            <label class="choice gallery-opts" hidden><input type="checkbox" id="expFull"> תמונות מלאות</label>
-          </div>
-          <div class="panel-section">
-            <h3>פלט</h3>
-            <div class="seg-row" id="expOutGroup" role="group">
-              <button type="button" class="seg active" data-out="html">HTML</button>
-              <button type="button" class="seg" data-out="png">PNG</button>
-              <button type="button" class="seg" data-out="jpg">JPEG</button>
-            </div>
-            <p class="stack-gap"><button type="button" id="expCopy" class="ctrl">העתק HTML</button></p>
-          </div>
-          <div class="panel-section old-opts">
-            <h3>רוחב עמודות</h3>
-            <div class="field-row">
-              <label>שם <input type="number" id="expWName" min="100" max="1000"></label>
-              <label>גודל <input type="number" id="expWSize" min="50" max="300"></label>
-              <label>אורך <input type="number" id="expWDur" min="50" max="300"></label>
-            </div>
-            <h3>תצוגה</h3>
-            <label class="choice"><input type="checkbox" id="expExt" checked> סיומות</label>
-            <label class="choice"><input type="checkbox" id="expDirs" checked> תיקיות משנה</label>
-            <h3>הדגשת שם</h3>
-            <label class="choice"><input type="checkbox" id="expBBefore"> לפני מקף</label>
-            <label class="choice"><input type="checkbox" id="expBAfter" checked> אחרי מקף</label>
-            <label class="choice"><input type="checkbox" id="expBBrackets"> סוגריים</label>
-            <label class="choice"><input type="checkbox" id="expBExt"> סיומת</label>
-            <h3>מסגרת</h3>
-            <div class="field-row">
-              <label>עובי <input type="number" id="expBorder" min="0" max="5"></label>
-              <label>פינות <input type="number" id="expRadius" min="0" max="20"></label>
-              <label>ריפוד <input type="number" id="expPad" min="0" max="100"></label>
+
+          <div class="panel-section" id="expContentTypesSection">
+            <h3>תוכן</h3>
+            <p class="panel-hint">סוגי קבצים שייכללו בטבלת התיעוד</p>
+            <div class="chip-row" id="expContentChipRow" role="group" aria-label="סוגי תוכן">
+              <button type="button" class="exp-content-chip active" data-bucket="audio">שמע</button>
+              <button type="button" class="exp-content-chip active" data-bucket="video">וידאו</button>
+              <button type="button" class="exp-content-chip active" data-bucket="other">אחר</button>
             </div>
           </div>
+
+          <div class="panel-section">
+            <h3>פריסה</h3>
+            <div class="seg-row seg-row--full" id="expLayoutGroup" role="group">
+              <button type="button" class="seg active" data-mode="old">טבלת תיעוד</button>
+              <button type="button" class="seg" data-mode="both">גלריה + רשימה</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <h3>פורמט</h3>
+            <div class="format-row">
+              <div class="seg-row seg-row--grow" id="expOutGroup" role="group">
+                <button type="button" class="seg active" data-out="html">HTML</button>
+                <button type="button" class="seg" data-out="png">PNG</button>
+                <button type="button" class="seg" data-out="jpg">JPEG</button>
+              </div>
+              <button type="button" id="expCopy" class="ctrl ctrl--sm">העתק HTML</button>
+            </div>
+          </div>
+
+          <details class="exp-advanced" id="expAdvanced">
+            <summary>מתקדם</summary>
+            <div class="exp-advanced-body">
+              <div id="expAdvancedTable">
+                <h4 class="subhead">רוחב עמודות</h4>
+                <div class="field-grid field-grid--3">
+                  <label class="field-unit">שם <span class="unit">px</span><input type="number" id="expWName" min="100" max="1000"></label>
+                  <label class="field-unit">גודל <span class="unit">px</span><input type="number" id="expWSize" min="50" max="300"></label>
+                  <label class="field-unit">אורך <span class="unit">px</span><input type="number" id="expWDur" min="50" max="300"></label>
+                </div>
+                <h4 class="subhead">תצוגה</h4>
+                <div class="choice-grid">
+                  <label class="choice choice--compact"><input type="checkbox" id="expExt" checked> הצג סיומות</label>
+                  <label class="choice choice--compact"><input type="checkbox" id="expDirs" checked> כלול תיקיות משנה</label>
+                </div>
+                <h4 class="subhead">הדגשת שם</h4>
+                <div class="choice-grid choice-grid--2">
+                  <label class="choice choice--compact"><input type="checkbox" id="expBBefore"> לפני מקף</label>
+                  <label class="choice choice--compact"><input type="checkbox" id="expBAfter" checked> אחרי מקף</label>
+                  <label class="choice choice--compact"><input type="checkbox" id="expBBrackets"> סוגריים</label>
+                  <label class="choice choice--compact"><input type="checkbox" id="expBExt"> סיומת</label>
+                </div>
+                <h4 class="subhead">מסגרת</h4>
+                <div class="field-grid field-grid--3">
+                  <label class="field-unit">עובי <span class="unit">px</span><input type="number" id="expBorder" min="0" max="5"></label>
+                  <label class="field-unit">פינות <span class="unit">px</span><input type="number" id="expRadius" min="0" max="20"></label>
+                  <label class="field-unit">ריפוד <span class="unit">px</span><input type="number" id="expPad" min="0" max="100"></label>
+                </div>
+              </div>
+              <div id="expAdvancedGallery" hidden>
+                <div class="choice-grid">
+                  <label class="choice choice--compact"><input type="checkbox" id="expRecursive"> כלול תת־תיקיות</label>
+                  <label class="choice choice--compact"><input type="checkbox" id="expFull"> תמונות מלאות (לא ממוזערות)</label>
+                </div>
+              </div>
+            </div>
+          </details>
         </aside>
       </div>
       <div class="export-foot">

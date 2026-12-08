@@ -82,9 +82,10 @@ async def main():
             await page.evaluate(
                 """() => {
               const t0 = performance.now();
-              document.getElementById('expCtAll').checked = false;
-              document.querySelector('.exp-content-ct[value="audio"]').checked = true;
-              document.querySelector('.exp-content-ct[value="audio"]').dispatchEvent(new Event('change', {bubbles:true}));
+              document.getElementById('expCtVideo').checked = false;
+              document.getElementById('expCtOther').checked = false;
+              document.querySelector('.exp-content-chip[data-bucket="video"]').classList.remove('active');
+              document.querySelector('.exp-content-chip[data-bucket="other"]').classList.remove('active');
               return performance.now() - t0;
             }"""
             )

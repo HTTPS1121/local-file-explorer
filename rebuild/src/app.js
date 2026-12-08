@@ -144,10 +144,22 @@ function filterBucket(kind) {
   if (kind === 'audio') return 'audio';
   return 'other';
 }
+/** סיווג ייצוא — תמיד לפי סיומת (כמו kindOf), לא לפי MIME מטעה כמו audio/mp4 */
 function exportContentBucket(e) {
-  if (e.kind === 'audio') return 'audio';
-  if (e.kind === 'video') return 'video';
+  if (e.isDir) return 'dir';
+  const k = kindOf(e.name, e.mime);
+  if (k === 'audio') return 'audio';
+  if (k === 'video') return 'video';
   return 'other';
+}
+function exportBucketCounts() {
+  const c = { audio: 0, video: 0, other: 0 };
+  for (const e of state.entries) {
+    if (e.isDir) continue;
+    const b = exportContentBucket(e);
+    if (b in c) c[b]++;
+  }
+  return c;
 }
 function typeFilterLabel() {
   if (!state.typeFilters || !state.typeFilters.size) return 'סוג קובץ';
@@ -180,9 +192,10 @@ function readTypeFiltersFromUI() {
   return set.size ? set : null;
 }
 function readExportContentTypes() {
-  if ($('#expCtAll') && $('#expCtAll').checked) return null;
   const t = [...document.querySelectorAll('.exp-content-ct:checked')].map((c) => c.value);
-  return t.length ? t : null;
+  if (t.length === 3) return null;
+  if (t.length === 0) return [];
+  return t;
 }
 function effectiveExportScope(scopeRadio, contentTypes) {
   if (scopeRadio === 'selected') return { scope: 'selected', types: contentTypes, multi: false };
@@ -1072,8 +1085,11 @@ function oldExportItems(expCfg, settings) {
     items = items.filter((e) => sel.has(entryKey(e)));
     if (!items.length) return { items: [], error: 'לא נבחרו פריטים לייצוא' };
   }
+  if (expCfg.types && expCfg.types.length === 0) {
+    return { items: [], error: 'בחר לפחות סוג תוכן אחד', multi: false };
+  }
   if (scope === 'audio' || scope === 'video') {
-    items = items.filter((e) => !e.isDir && oldMime(e).startsWith(scope + '/'));
+    items = items.filter((e) => !e.isDir && exportContentBucket(e) === scope);
     if (!items.length) return { items: [], error: `אין קבצי ${scope === 'audio' ? 'אודיו' : 'וידאו'} בתיקייה זו` };
   } else if (expCfg.multi && expCfg.types) {
     const set = new Set(expCfg.types);
@@ -1222,7 +1238,10 @@ async function buildOldExportRows(items, settings, picked, { preview = false } =
 }
 
 function readExportScopeConfig() {
-  const scopeRadio = document.querySelector('input[name="expScope"]:checked').value;
+  let scopeRadio = 'all';
+  if ($('#expSelectedOnly') && $('#expSelectedOnly').checked) scopeRadio = 'selected';
+  const legacy = document.querySelector('input[name="expScope"]:checked');
+  if (legacy && (legacy.value === 'audio' || legacy.value === 'video')) scopeRadio = legacy.value;
   const contentTypes = readExportContentTypes();
   return effectiveExportScope(scopeRadio, contentTypes);
 }
@@ -1374,12 +1393,78 @@ function getExpOutFormat() {
   return exportUi.out || 'html';
 }
 
+const EXP_SAVE_LABELS = { html: 'שמור HTML', png: 'שמור PNG', jpg: 'שמור JPEG' };
+
 function setExpOutFormat(out) {
   exportUi.out = out;
   localStorage.setItem('lfe.expOut', out);
   document.querySelectorAll('#expOutGroup .seg').forEach((b) => {
     b.classList.toggle('active', b.dataset.out === out);
   });
+  const copy = $('#expCopy');
+  if (copy) copy.hidden = out !== 'html';
+  const go = $('#expGo');
+  if (go) {
+    const lbl = EXP_SAVE_LABELS[out] || 'שמירה';
+    let kbd = go.querySelector('kbd');
+    go.textContent = '';
+    go.append(document.createTextNode(lbl));
+    if (!kbd) kbd = el('kbd', { text: 'Ctrl+Enter' });
+    go.append(kbd);
+  }
+}
+
+function paintContentChips() {
+  const counts = exportBucketCounts();
+  const labels = EXPORT_TAG_LABELS;
+  document.querySelectorAll('.exp-content-chip').forEach((btn) => {
+    const v = btn.dataset.bucket;
+    const cb = $(`#expCt${v.charAt(0).toUpperCase()}${v.slice(1)}`);
+    const on = cb && cb.checked;
+    btn.classList.toggle('active', !!on);
+    btn.textContent = `${labels[v] || v} · ${counts[v] || 0}`;
+  });
+}
+
+function setExpLayoutMode(mode) {
+  const isBoth = mode === 'both';
+  $(isBoth ? '#expModeBoth' : '#expModeOld').checked = true;
+  document.querySelectorAll('#expLayoutGroup .seg').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const ctSec = $('#expContentTypesSection');
+  const advTable = $('#expAdvancedTable');
+  const advGal = $('#expAdvancedGallery');
+  if (ctSec) ctSec.hidden = isBoth;
+  if (advTable) advTable.hidden = isBoth;
+  if (advGal) advGal.hidden = !isBoth;
+}
+
+function updateExportSummary() {
+  const picked = oldExportItems(readExportScopeConfig(), readOldExportForm());
+  const out = getExpOutFormat();
+  const mode = document.querySelector('input[name="expMode"]:checked').value;
+  if (picked.error) {
+    $('#expSummary').textContent = `${picked.error} · ${EXP_SAVE_LABELS[out] || out}`;
+    return;
+  }
+  const files = picked.items.filter((e) => !e.isDir);
+  const dirs = picked.items.filter((e) => e.isDir).length;
+  const bc = { audio: 0, video: 0, other: 0 };
+  for (const e of files) {
+    const b = exportContentBucket(e);
+    if (b in bc) bc[b]++;
+  }
+  const scopeBits = [];
+  if (bc.audio) scopeBits.push(`${bc.audio} שמע`);
+  if (bc.video) scopeBits.push(`${bc.video} וידאו`);
+  if (bc.other) scopeBits.push(`${bc.other} אחר`);
+  const layout = mode === 'both' ? 'גלריה + רשימה' : 'טבלת תיעוד';
+  let line = `ייצוא: ${picked.items.length} פריטים`;
+  if (dirs) line += ` (${dirs} תיקיות)`;
+  if (scopeBits.length) line += ` — ${scopeBits.join(', ')}`;
+  line += ` · ${layout} · ${EXP_SAVE_LABELS[out]}`;
+  $('#expSummary').textContent = line;
 }
 
 let previewTimer = 0;
@@ -1630,18 +1715,18 @@ async function openExportDialog() {
   $('#expBBefore').checked = st.boldParts.beforeDash; $('#expBAfter').checked = st.boldParts.afterDash;
   $('#expBBrackets').checked = st.boldParts.brackets; $('#expBExt').checked = st.boldParts.extension;
   $('#expBorder').value = st.borderWidth; $('#expRadius').value = st.borderRadius; $('#expPad').value = st.exportPadding;
+  document.querySelector('input[name="expScope"][value="all"]').checked = true;
+  $('#expSelectedOnly').checked = false;
+  ['Audio', 'Video', 'Other'].forEach((k) => { const c = $(`#expCt${k}`); if (c) c.checked = true; });
+  const selN = state.selected.size;
+  $('#expScopeSelectedSection').hidden = selN === 0;
+  $('#expSelectedLbl').textContent = selN ? `ייצוא ${selN} פריטים שנבחרו` : 'ייצוא פריטים שנבחרו';
   setExpOutFormat(getExpOutFormat());
-  const files = state.entries.filter((e) => !e.isDir);
-  const audio = files.filter((e) => oldMime(e).startsWith('audio/')).length;
-  const video = files.filter((e) => oldMime(e).startsWith('video/')).length;
-  $('#expScopeSelectedRow').hidden = state.selected.size === 0;
-  $('#expSummary').textContent = `בתיקייה: ${state.entries.length} פריטים · ${audio} שמע · ${video} וידאו` + (state.selected.size ? ` · ${state.selected.size} נבחרו` : '');
-  const gallery = document.querySelector('input[name="expMode"]:checked').value === 'both';
-  document.querySelectorAll('.gallery-opts').forEach((n) => { n.hidden = !gallery; });
-  document.querySelectorAll('.export-settings .panel-section.old-opts').forEach((n) => { n.hidden = gallery; });
-  const ctSec = $('#expContentTypesSection');
-  if (ctSec) ctSec.hidden = gallery;
+  const layoutMode = localStorage.getItem('lfe.expMode') || 'old';
+  setExpLayoutMode(layoutMode === 'both' ? 'both' : 'old');
+  paintContentChips();
   $('#exportOverlay').hidden = false;
+  updateExportSummary();
   scheduleExportPreview();
 }
 
@@ -1714,32 +1799,48 @@ function initEvents() {
   $('#expClose').addEventListener('click', closeExportDialog);
   $('#expGo').addEventListener('click', runExport);
   $('#expCopy').addEventListener('click', copyExportHtml);
-  document.querySelectorAll('#expOutGroup .seg').forEach((b) => b.addEventListener('click', () => setExpOutFormat(b.dataset.out)));
   const onExpFormChange = () => {
-    const gallery = document.querySelector('input[name="expMode"]:checked').value === 'both';
-    document.querySelectorAll('.gallery-opts').forEach((n) => { n.hidden = !gallery; });
-    document.querySelectorAll('.export-settings .panel-section.old-opts').forEach((n) => { n.hidden = gallery; });
-    const ctSec = $('#expContentTypesSection');
-    if (ctSec) ctSec.hidden = gallery;
+    updateExportSummary();
     scheduleExportPreview();
   };
-  $('#expCtAll').addEventListener('change', () => {
-    if ($('#expCtAll').checked) document.querySelectorAll('.exp-content-ct').forEach((c) => { c.checked = false; });
-    scheduleExportPreview();
+  document.querySelectorAll('#expOutGroup .seg').forEach((b) => b.addEventListener('click', () => {
+    setExpOutFormat(b.dataset.out);
+    onExpFormChange();
+  }));
+  document.querySelectorAll('#expLayoutGroup .seg').forEach((b) => b.addEventListener('click', () => {
+    setExpLayoutMode(b.dataset.mode);
+    localStorage.setItem('lfe.expMode', b.dataset.mode);
+    onExpFormChange();
+  }));
+  $('#expSelectedOnly').addEventListener('change', () => {
+    if ($('#expSelectedOnly').checked && state.selected.size === 0) {
+      $('#expSelectedOnly').checked = false;
+      toast('לא נבחרו פריטים', true);
+      return;
+    }
+    document.querySelector('input[name="expScope"][value="all"]').checked = !$('#expSelectedOnly').checked;
+    onExpFormChange();
   });
-  document.querySelectorAll('.exp-content-ct').forEach((cb) => {
-    cb.addEventListener('change', () => {
-      if (cb.checked) $('#expCtAll').checked = false;
-      else if (!document.querySelector('.exp-content-ct:checked')) $('#expCtAll').checked = true;
-      document.querySelectorAll('input[name="expScope"]').forEach((r) => {
-        if (r.value === 'audio' || r.value === 'video') r.checked = false;
-      });
-      if (document.querySelector('input[name="expScope"][value="all"]')) document.querySelector('input[name="expScope"][value="all"]').checked = true;
-      scheduleExportPreview();
+  document.querySelectorAll('.exp-content-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.bucket;
+      const id = { audio: 'Audio', video: 'Video', other: 'Other' }[v];
+      const cb = $(`#expCt${id}`);
+      if (!cb) return;
+      const on = document.querySelectorAll('.exp-content-ct:checked').length;
+      if (cb.checked && on <= 1) {
+        toast('חייב להישאר לפחות סוג תוכן אחד פעיל', true);
+        return;
+      }
+      cb.checked = !cb.checked;
+      document.querySelector('input[name="expScope"][value="all"]').checked = true;
+      $('#expScopeLegacyAudio').checked = false;
+      $('#expScopeLegacyVideo').checked = false;
+      paintContentChips();
+      onExpFormChange();
     });
   });
   document.querySelectorAll('input[name="expMode"]').forEach((r) => r.addEventListener('change', onExpFormChange));
-  document.querySelectorAll('input[name="expScope"]').forEach((r) => r.addEventListener('change', onExpFormChange));
   ['expWName', 'expWSize', 'expWDur', 'expBorder', 'expRadius', 'expPad'].forEach((id) => {
     $(('#' + id)).addEventListener('input', onExpFormChange);
   });

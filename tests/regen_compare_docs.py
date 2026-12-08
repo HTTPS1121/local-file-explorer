@@ -50,10 +50,13 @@ async def export_new_html(scope):
                 r.checked = r.value === scope;
               });
               if (scope === 'audio' || scope === 'video') {
-                const all = document.getElementById('expCtAll');
-                if (all) all.checked = false;
                 document.querySelectorAll('.exp-content-ct').forEach((c) => {
                   c.checked = c.value === scope;
+                });
+                document.querySelectorAll('.exp-content-chip').forEach((btn) => {
+                  const id = { audio: 'Audio', video: 'Video', other: 'Other' }[btn.dataset.bucket];
+                  const cb = document.getElementById('expCt' + id);
+                  btn.classList.toggle('active', cb && cb.checked);
                 });
               }
             }""",

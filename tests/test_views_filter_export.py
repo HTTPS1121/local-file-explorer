@@ -82,9 +82,20 @@ async def main():
             str(shell),
         )
 
-        await page.locator("#expCtAll").uncheck()
-        await page.check('.exp-content-ct[value="audio"]')
-        await page.check('.exp-content-ct[value="video"]')
+        await page.evaluate(
+            """() => {
+              ['audio','video','other'].forEach(v => {
+                const id = {audio:'Audio',video:'Video',other:'Other'}[v];
+                const cb = document.getElementById('expCt' + id);
+                cb.checked = v === 'audio' || v === 'video';
+              });
+              document.querySelectorAll('.exp-content-chip').forEach(btn => {
+                const id = {audio:'Audio',video:'Video',other:'Other'}[btn.dataset.bucket];
+                const cb = document.getElementById('expCt' + id);
+                btn.classList.toggle('active', cb.checked);
+              });
+            }"""
+        )
         await page.wait_for_timeout(500)
         frame = page.frame_locator("#expPreview")
         tags = await frame.locator(".filter-indicator").count()
