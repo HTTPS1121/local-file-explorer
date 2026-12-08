@@ -76,7 +76,11 @@ function uiIcon(name, extraClass = '') {
   w.innerHTML = UI_SVG[name] || UI_SVG.file;
   return w;
 }
-function fileTypeIcon(kind) { return uiIcon(UI_KIND_ICON[kind] || 'file', 'file-type-icon'); }
+function fileTypeIcon(kind) {
+  const ic = uiIcon(UI_KIND_ICON[kind] || 'file', 'file-type-icon kind-badge');
+  ic.dataset.kind = kind || 'other';
+  return ic;
+}
 function setIconButton(btn, iconName) {
   btn.replaceChildren(uiIcon(iconName));
 }
