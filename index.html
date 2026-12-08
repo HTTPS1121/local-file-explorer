@@ -674,18 +674,38 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
   overflow: hidden;
   z-index: 0;
 }
+.landing .stitch-scene--hero {
+  inset: auto 0 0;
+  top: 48%;
+  height: auto;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+}
 .stitch-glyphs {
   position: absolute;
   left: 50%;
-  bottom: -8%;
-  width: min(105%, 940px);
+  bottom: 0;
+  width: min(108%, 960px);
   transform: translateX(-50%);
-  color: rgba(251, 251, 254, 0.55);
+  color: rgba(251, 251, 254, 0.5);
 }
-.stitch-glyphs--compact { bottom: -18%; opacity: 0.85; }
-.glyph-watermark { fill: currentColor; opacity: 0.28; font-family: var(--font); font-weight: 300; }
-.glyph-node { filter: drop-shadow(0 0 6px rgba(113, 92, 215, 0.45)); }
-html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
+.landing .stitch-glyphs { bottom: -12%; }
+.glyph-folder { opacity: 0.32; }
+.folder-hero .stitch-scene--folder {
+  height: 130px;
+  inset: -36px 0 auto;
+  bottom: auto;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+}
+.stitch-glyphs--compact {
+  top: -24px;
+  bottom: auto;
+  opacity: 0.65;
+}
+html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .glyph-folder { opacity: 0.35; }
 
 .chrome {
   min-height: var(--chrome-h);
@@ -726,6 +746,9 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
   border-radius: 50%;
   background: #fbfbfe;
 }
+html[data-theme="dark"] .chrome-mark { background: #141316; border: 1px solid rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] .chrome-mark::before,
+html[data-theme="dark"] .chrome-mark::after { background: #fbfbfe; }
 .chrome-wordmark { font-size: 0.9rem; color: var(--ink); }
 .chrome-tag {
   padding: 4px 9px;
@@ -747,6 +770,18 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
 }
 .ctrl--glass:hover:not(:disabled) { transform: translateY(-2px); }
 .ctrl--accent.ctrl--glass { color: var(--ink); }
+html[data-theme="dark"] .ctrl--glass {
+  color: #fbfbfe;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #52c3fc 28%, #1b1a1f),
+    color-mix(in srgb, #715cd7 38%, #1b1a1f) 52%,
+    color-mix(in srgb, #ab94ff 18%, #141316)
+  );
+  box-shadow: 0 0 24px rgba(82, 195, 252, 0.15), 0 0 36px rgba(113, 92, 215, 0.12);
+}
+html[data-theme="dark"] .ctrl--accent.ctrl--glass { color: #fbfbfe; }
 .landing .ctrl--lg.ctrl--glass { min-height: 48px; padding: 0 32px; font-size: 1rem; }
 
 .landing {
@@ -767,77 +802,98 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
 }
 .landing-kicker { margin: 0 0 18px; }
 .landing-title { margin: 16px 0 18px; }
-.landing-sub { margin: 0 0 36px; font-size: 1.05rem; max-width: 42ch; line-height: 1.6; }
+.landing-sub {
+  margin: 0 auto 36px;
+  font-size: 1.05rem;
+  width: 100%;
+  max-width: 42ch;
+  line-height: 1.6;
+  text-align: center;
+}
 
 .explorer { max-width: 1080px; padding: 8px 28px 72px; }
 .folder-hero {
   position: relative;
   text-align: center;
-  padding: 40px 0 32px;
-  margin-bottom: 24px;
+  padding: 24px 0 12px;
+  margin-bottom: 10px;
   border-bottom: none;
-  overflow: hidden;
+  overflow: visible;
 }
 .folder-hero > :not(.stitch-scene) { position: relative; z-index: 1; }
-.stitch-scene--folder { height: 160px; inset: -20px 0 auto; }
-.hero-kicker { margin: 0 0 10px; text-align: center; }
+.hero-kicker { margin: 0 0 8px; text-align: center; }
+.folder-breakdown { margin-top: 8px; margin-bottom: 0; }
+.folder-hero + .cmd-bar { margin-top: 6px; }
+.breakdown-chips { justify-content: center; }
 
 .path-trail {
   position: relative;
   justify-content: center;
-  gap: 4px 6px;
-  margin: 0 0 18px;
-  padding: 12px 4px;
+  align-items: flex-end;
+  gap: 0 4px;
+  margin: 10px 0 0;
+  padding: 0 4px 2px;
+  min-height: 40px;
 }
 .path-trail::before {
   content: "";
   position: absolute;
-  inset-inline: 5%;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), #52c3fc, transparent);
-  opacity: 0.4;
+  inset-inline: 8%;
+  top: 11px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent), #52c3fc, color-mix(in srgb, var(--accent) 50%, transparent), transparent);
+  opacity: 0.55;
   z-index: 0;
+  border-radius: 2px;
 }
 .path-trail .trail-node {
   position: relative;
   z-index: 1;
   max-width: min(220px, 42vw);
-  padding: 7px 14px 7px 20px;
+  margin-top: 18px;
+  padding: 5px 12px 6px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
 .path-trail .trail-node::before {
   content: "";
   position: absolute;
-  inset-inline-end: 9px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
+  left: 50%;
+  top: -14px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
   border-radius: 50%;
-  background: var(--accent);
-  transform: translateY(-50%);
+  background: var(--surface);
+  border: 2px solid var(--accent);
   box-shadow: 0 0 10px var(--accent-glow-lilac);
+  transform: none;
+}
+.path-trail button.current::before {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 70%, #fbfbfe);
 }
 .path-trail button:hover:not(.current) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--ink); }
 .path-trail button.current { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .trail-connector {
-  flex: 0 0 26px;
-  width: 26px;
+  flex: 0 0 20px;
+  width: 20px;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), #52c3fc);
-  opacity: 0.55;
-  z-index: 1;
+  align-self: flex-start;
+  margin-top: 11px;
+  background: transparent;
+  opacity: 1;
+  z-index: 0;
 }
-.folder-title { margin: 0 0 14px; text-align: center; }
-.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; }
+.folder-title { margin: 0 0 10px; text-align: center; }
+.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; margin-bottom: 0; }
 
 .cmd-bar {
   position: relative;
   z-index: 6;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   padding: 8px 14px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--surface) 72%, transparent);
@@ -986,18 +1042,38 @@ html[data-theme="dark"] .surface { background: color-mix(in srgb, var(--surface)
   overflow: hidden;
   z-index: 0;
 }
+.landing .stitch-scene--hero {
+  inset: auto 0 0;
+  top: 48%;
+  height: auto;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, transparent 72%);
+}
 .stitch-glyphs {
   position: absolute;
   left: 50%;
-  bottom: -8%;
-  width: min(105%, 940px);
+  bottom: 0;
+  width: min(108%, 960px);
   transform: translateX(-50%);
-  color: rgba(251, 251, 254, 0.55);
+  color: rgba(251, 251, 254, 0.5);
 }
-.stitch-glyphs--compact { bottom: -18%; opacity: 0.85; }
-.glyph-watermark { fill: currentColor; opacity: 0.28; font-family: var(--font); font-weight: 300; }
-.glyph-node { filter: drop-shadow(0 0 6px rgba(113, 92, 215, 0.45)); }
-html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
+.landing .stitch-glyphs { bottom: -12%; }
+.glyph-folder { opacity: 0.32; }
+.folder-hero .stitch-scene--folder {
+  height: 130px;
+  inset: -36px 0 auto;
+  bottom: auto;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.25) 70%, transparent 100%);
+}
+.stitch-glyphs--compact {
+  top: -24px;
+  bottom: auto;
+  opacity: 0.65;
+}
+html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.06); }
+html[data-theme="dark"] .glyph-folder { opacity: 0.35; }
 
 .chrome {
   min-height: var(--chrome-h);
@@ -1038,6 +1114,9 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
   border-radius: 50%;
   background: #fbfbfe;
 }
+html[data-theme="dark"] .chrome-mark { background: #141316; border: 1px solid rgba(255, 255, 255, 0.14); }
+html[data-theme="dark"] .chrome-mark::before,
+html[data-theme="dark"] .chrome-mark::after { background: #fbfbfe; }
 .chrome-wordmark { font-size: 0.9rem; color: var(--ink); }
 .chrome-tag {
   padding: 4px 9px;
@@ -1059,6 +1138,18 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
 }
 .ctrl--glass:hover:not(:disabled) { transform: translateY(-2px); }
 .ctrl--accent.ctrl--glass { color: var(--ink); }
+html[data-theme="dark"] .ctrl--glass {
+  color: #fbfbfe;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #52c3fc 28%, #1b1a1f),
+    color-mix(in srgb, #715cd7 38%, #1b1a1f) 52%,
+    color-mix(in srgb, #ab94ff 18%, #141316)
+  );
+  box-shadow: 0 0 24px rgba(82, 195, 252, 0.15), 0 0 36px rgba(113, 92, 215, 0.12);
+}
+html[data-theme="dark"] .ctrl--accent.ctrl--glass { color: #fbfbfe; }
 .landing .ctrl--lg.ctrl--glass { min-height: 48px; padding: 0 32px; font-size: 1rem; }
 
 .landing {
@@ -1079,77 +1170,98 @@ html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
 }
 .landing-kicker { margin: 0 0 18px; }
 .landing-title { margin: 16px 0 18px; }
-.landing-sub { margin: 0 0 36px; font-size: 1.05rem; max-width: 42ch; line-height: 1.6; }
+.landing-sub {
+  margin: 0 auto 36px;
+  font-size: 1.05rem;
+  width: 100%;
+  max-width: 42ch;
+  line-height: 1.6;
+  text-align: center;
+}
 
 .explorer { max-width: 1080px; padding: 8px 28px 72px; }
 .folder-hero {
   position: relative;
   text-align: center;
-  padding: 40px 0 32px;
-  margin-bottom: 24px;
+  padding: 24px 0 12px;
+  margin-bottom: 10px;
   border-bottom: none;
-  overflow: hidden;
+  overflow: visible;
 }
 .folder-hero > :not(.stitch-scene) { position: relative; z-index: 1; }
-.stitch-scene--folder { height: 160px; inset: -20px 0 auto; }
-.hero-kicker { margin: 0 0 10px; text-align: center; }
+.hero-kicker { margin: 0 0 8px; text-align: center; }
+.folder-breakdown { margin-top: 8px; margin-bottom: 0; }
+.folder-hero + .cmd-bar { margin-top: 6px; }
+.breakdown-chips { justify-content: center; }
 
 .path-trail {
   position: relative;
   justify-content: center;
-  gap: 4px 6px;
-  margin: 0 0 18px;
-  padding: 12px 4px;
+  align-items: flex-end;
+  gap: 0 4px;
+  margin: 10px 0 0;
+  padding: 0 4px 2px;
+  min-height: 40px;
 }
 .path-trail::before {
   content: "";
   position: absolute;
-  inset-inline: 5%;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), #52c3fc, transparent);
-  opacity: 0.4;
+  inset-inline: 8%;
+  top: 11px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 50%, transparent), #52c3fc, color-mix(in srgb, var(--accent) 50%, transparent), transparent);
+  opacity: 0.55;
   z-index: 0;
+  border-radius: 2px;
 }
 .path-trail .trail-node {
   position: relative;
   z-index: 1;
   max-width: min(220px, 42vw);
-  padding: 7px 14px 7px 20px;
+  margin-top: 18px;
+  padding: 5px 12px 6px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
 .path-trail .trail-node::before {
   content: "";
   position: absolute;
-  inset-inline-end: 9px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
+  left: 50%;
+  top: -14px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
   border-radius: 50%;
-  background: var(--accent);
-  transform: translateY(-50%);
+  background: var(--surface);
+  border: 2px solid var(--accent);
   box-shadow: 0 0 10px var(--accent-glow-lilac);
+  transform: none;
+}
+.path-trail button.current::before {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 70%, #fbfbfe);
 }
 .path-trail button:hover:not(.current) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--ink); }
 .path-trail button.current { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .trail-connector {
-  flex: 0 0 26px;
-  width: 26px;
+  flex: 0 0 20px;
+  width: 20px;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), #52c3fc);
-  opacity: 0.55;
-  z-index: 1;
+  align-self: flex-start;
+  margin-top: 11px;
+  background: transparent;
+  opacity: 1;
+  z-index: 0;
 }
-.folder-title { margin: 0 0 14px; text-align: center; }
-.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; }
+.folder-title { margin: 0 0 10px; text-align: center; }
+.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; margin-bottom: 0; }
 
 .cmd-bar {
   position: relative;
   z-index: 6;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   padding: 8px 14px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--surface) 72%, transparent);
@@ -1293,20 +1405,17 @@ html[data-theme="dark"] .surface { background: color-mix(in srgb, var(--surface)
 
   <section id="welcome" class="landing">
     <div class="stitch-scene stitch-scene--hero" aria-hidden="true">
-      <svg class="stitch-glyphs" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <svg class="stitch-glyphs" viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
-          <linearGradient id="stitchLoopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.9"/>
-            <stop offset="55%" stop-color="#715cd7"/>
-            <stop offset="100%" stop-color="#ff68f7" stop-opacity="0.85"/>
+          <linearGradient id="stitchHeroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#ab94ff" stop-opacity="0.85"/>
           </linearGradient>
         </defs>
-        <circle class="glyph-ring" cx="220" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
-        <circle class="glyph-ring" cx="580" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
-        <path d="M338 300 C420 180 520 220 462 300" fill="none" stroke="url(#stitchLoopGrad)" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="338" cy="300" r="6" fill="#141316" class="glyph-node"/>
-        <circle cx="462" cy="300" r="6" fill="#715cd7" class="glyph-node"/>
-        <text x="450" y="130" text-anchor="middle" class="glyph-watermark" font-size="128" font-weight="300">LOOP</text>
+        <circle class="glyph-ring" cx="200" cy="268" r="108" fill="none" stroke="currentColor" stroke-width="22"/>
+        <circle class="glyph-ring" cx="620" cy="268" r="108" fill="none" stroke="currentColor" stroke-width="22"/>
+        <path class="glyph-folder" d="M300 248 L420 248 L448 214 L600 214 Q640 214 640 254 L640 298 Q640 318 620 318 L280 318 Q260 318 260 298 L260 268 Q260 248 280 248 Z" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round"/>
+        <path d="M318 268 H582" fill="none" stroke="url(#stitchHeroGrad)" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
       </svg>
     </div>
     <div class="landing-inner">
@@ -1323,27 +1432,18 @@ html[data-theme="dark"] .surface { background: color-mix(in srgb, var(--surface)
   <div id="app" class="explorer" hidden>
     <header class="folder-hero">
       <div class="stitch-scene stitch-scene--folder" aria-hidden="true">
-        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <defs>
-            <linearGradient id="stitchLoopGradSm" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#52c3fc"/>
-              <stop offset="100%" stop-color="#ab94ff"/>
-            </linearGradient>
-          </defs>
-          <circle class="glyph-ring" cx="160" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
-          <circle class="glyph-ring" cx="420" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
-          <path d="M232 120 H348" stroke="url(#stitchLoopGradSm)" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="232" cy="120" r="4.5" fill="#141316" class="glyph-node"/>
-          <circle cx="348" cy="120" r="4.5" fill="#715cd7" class="glyph-node"/>
+        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <circle class="glyph-ring" cx="240" cy="118" r="88" fill="none" stroke="currentColor" stroke-width="14"/>
+          <circle class="glyph-ring" cx="660" cy="118" r="88" fill="none" stroke="currentColor" stroke-width="14"/>
         </svg>
       </div>
       <p id="folderKicker" class="label-latin hero-kicker" dir="ltr" lang="en">LOCAL FILES</p>
-      <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
       <h1 id="folderHeroTitle" class="folder-title display-title"></h1>
       <div id="stats" class="folder-metrics"></div>
       <section id="folderStatsPanel" class="folder-breakdown" hidden>
         <div id="folderStats" class="breakdown-chips"></div>
       </section>
+      <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
     </header>
 
     <div class="cmd-bar">

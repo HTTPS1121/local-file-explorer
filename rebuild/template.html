@@ -20,20 +20,17 @@
 
   <section id="welcome" class="landing">
     <div class="stitch-scene stitch-scene--hero" aria-hidden="true">
-      <svg class="stitch-glyphs" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" focusable="false">
+      <svg class="stitch-glyphs" viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
-          <linearGradient id="stitchLoopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.9"/>
-            <stop offset="55%" stop-color="#715cd7"/>
-            <stop offset="100%" stop-color="#ff68f7" stop-opacity="0.85"/>
+          <linearGradient id="stitchHeroGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#ab94ff" stop-opacity="0.85"/>
           </linearGradient>
         </defs>
-        <circle class="glyph-ring" cx="220" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
-        <circle class="glyph-ring" cx="580" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
-        <path d="M338 300 C420 180 520 220 462 300" fill="none" stroke="url(#stitchLoopGrad)" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="338" cy="300" r="6" fill="#141316" class="glyph-node"/>
-        <circle cx="462" cy="300" r="6" fill="#715cd7" class="glyph-node"/>
-        <text x="450" y="130" text-anchor="middle" class="glyph-watermark" font-size="128" font-weight="300">LOOP</text>
+        <circle class="glyph-ring" cx="200" cy="268" r="108" fill="none" stroke="currentColor" stroke-width="22"/>
+        <circle class="glyph-ring" cx="620" cy="268" r="108" fill="none" stroke="currentColor" stroke-width="22"/>
+        <path class="glyph-folder" d="M300 248 L420 248 L448 214 L600 214 Q640 214 640 254 L640 298 Q640 318 620 318 L280 318 Q260 318 260 298 L260 268 Q260 248 280 248 Z" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="round"/>
+        <path d="M318 268 H582" fill="none" stroke="url(#stitchHeroGrad)" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
       </svg>
     </div>
     <div class="landing-inner">
@@ -50,27 +47,18 @@
   <div id="app" class="explorer" hidden>
     <header class="folder-hero">
       <div class="stitch-scene stitch-scene--folder" aria-hidden="true">
-        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <defs>
-            <linearGradient id="stitchLoopGradSm" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#52c3fc"/>
-              <stop offset="100%" stop-color="#ab94ff"/>
-            </linearGradient>
-          </defs>
-          <circle class="glyph-ring" cx="160" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
-          <circle class="glyph-ring" cx="420" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
-          <path d="M232 120 H348" stroke="url(#stitchLoopGradSm)" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="232" cy="120" r="4.5" fill="#141316" class="glyph-node"/>
-          <circle cx="348" cy="120" r="4.5" fill="#715cd7" class="glyph-node"/>
+        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <circle class="glyph-ring" cx="240" cy="118" r="88" fill="none" stroke="currentColor" stroke-width="14"/>
+          <circle class="glyph-ring" cx="660" cy="118" r="88" fill="none" stroke="currentColor" stroke-width="14"/>
         </svg>
       </div>
       <p id="folderKicker" class="label-latin hero-kicker" dir="ltr" lang="en">LOCAL FILES</p>
-      <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
       <h1 id="folderHeroTitle" class="folder-title display-title"></h1>
       <div id="stats" class="folder-metrics"></div>
       <section id="folderStatsPanel" class="folder-breakdown" hidden>
         <div id="folderStats" class="breakdown-chips"></div>
       </section>
+      <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
     </header>
 
     <div class="cmd-bar">
