@@ -32,7 +32,7 @@ Web fonts on the reference: **Google Sans**, **Google Sans Text**, **Google Sans
 - Base body: ~13px / 17.55px line-height, weight 400 (app uses slightly larger for RTL Hebrew readability).
 - UI controls: 14px, weight **500** (`Google Sans Text` on site).
 - Hero headline: very large (~72px+), weight ~500–600, tight tracking, **black** on gray.
-- Eyebrow / micro labels: small caps feel, **wide letter-spacing** (~0.12–0.16em), secondary gray.
+- Eyebrow / micro labels: small caps feel, **wide letter-spacing** (~0.12–0.16em), secondary gray — **Latin only**; Hebrew UI must use `letter-spacing: normal`.
 - Buttons: 14px / 18px line-height, weight 500.
 
 ## Radii & shape
