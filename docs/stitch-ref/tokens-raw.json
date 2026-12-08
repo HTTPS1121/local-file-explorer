@@ -1,0 +1,613 @@
+{
+  "url": "https://stitch.google.com/loop/#id=I0_1796767057641&_gfid=I0_1796767057641",
+  "title": "Home - Stitch Loop",
+  "body": {
+    "color": "rgb(20, 19, 22)",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "backgroundImage": "none",
+    "fontFamily": "\"Google Sans\", ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "lineHeight": "17.55px",
+    "borderRadius": "0px",
+    "border": "0px none rgb(20, 19, 22)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "padding": "0px",
+    "gap": "normal"
+  },
+  "h1": null,
+  "h2": null,
+  "p": null,
+  "primaryButton": {
+    "color": "rgb(255, 255, 255)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "fontFamily": "\"Google Sans Text\", Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "letterSpacing": "normal",
+    "lineHeight": "18px",
+    "borderRadius": "100px",
+    "border": "0px none rgb(255, 255, 255)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "padding": "10px 12px",
+    "gap": "normal"
+  },
+  "sampleLinks": [
+    {
+      "text": "Sign in",
+      "color": "rgb(255, 255, 255)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "fontFamily": "\"Google Sans Text\", Roboto, Helvetica, Arial, sans-serif",
+      "fontSize": "14px",
+      "fontWeight": "500",
+      "letterSpacing": "normal",
+      "lineHeight": "18px",
+      "borderRadius": "100px",
+      "border": "0px none rgb(255, 255, 255)",
+      "boxShadow": "none",
+      "backdropFilter": "none",
+      "padding": "10px 12px",
+      "gap": "normal"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Google Symbols",
+      "weight": "200 400",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "normal",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    },
+    {
+      "family": "Google Sans Code",
+      "weight": "400 700",
+      "style": "italic",
+      "status": "unloaded"
+    }
+  ],
+  "stylesheetHrefs": [
+    "https://www.gstatic.com/og/_/ss/k=og.qtm.EGa39nrnpwo.L.W.O/m=qcwid,d_b_gm3,d_wi_gm3,d_lo_gm3/excm=qaaw,qadd,qaid,qein,qhaw,qhba,qhbr,qhch,qhga,qhid,qhin/d=1/ed=1/ct=zgms/rs=AA2YrTuNTDrifqkzeklsGQ5JsORPIYYHBQ"
+  ],
+  "uniqueBorderRadii": [
+    "100px"
+  ],
+  "uniqueBgColors": [
+    "rgb(255, 255, 255)"
+  ],
+  "uniqueTextColors": [
+    "rgb(0, 0, 0)",
+    "rgb(20, 19, 22)",
+    "rgb(31, 31, 31)",
+    "rgb(255, 255, 255)"
+  ],
+  "cssVariables": {
+    "--green-900": "#223525",
+    "--text-secondary": "light-dark(#676573,#a6a4b1)",
+    "--purple-200": "#f2f0fc",
+    "--code-keyword": "#a98eff",
+    "--neutral-800": "#1b1a1f",
+    "--diff-delete-background": "light-dark(#ffd1d1,#3c1111)",
+    "--neutral-300": "#676573",
+    "--text-extra-dim": "light-dark(#dad5f2,#2d2c32)",
+    "--background-highlight-bright": "light-dark(rgba(115,92,229,0.1),rgba(163,152,217,0.1))",
+    "--button-tertiary-border": "light-dark(rgba(126,108,217,0.2),rgba(255,255,255,0.08))",
+    "--background-main": "light-dark(#fff,#0a0a0a)",
+    "--amber-400": "#fec37b",
+    "--neutral-500": "#36353b",
+    "--green-800": "#0f4b18",
+    "--semantic-red": "light-dark(#cc3737,#ff6767)",
+    "--neutral-100": "#a6a4b1",
+    "--badge-amber-background": "light-dark(#ffefdb,#241b0c)",
+    "--background-dark": "light-dark(#f2f0fc,#141316)",
+    "--amber-900": "#241b0c",
+    "--button-tertiary-foreground": "light-dark(#817e91,#a6a4b1)",
+    "--ogb-height": "48px",
+    "--purple-950": "#1c1638",
+    "--background-highlight-main": "light-dark(rgba(115,92,229,0.05),rgba(163,152,217,0.05))",
+    "--button-primary-border": "light-dark(rgba(255,255,255,0.15),rgba(255,255,255,0.125))",
+    "--green-200": "#d1f6d7",
+    "--button-secondary-border": "light-dark(rgba(126,108,217,0.075),rgba(255,255,255,0.075))",
+    "--neutral-600": "#2d2c32",
+    "--green-700": "#1ea64f",
+    "--surface-hover": "light-dark(rgba(115,92,229,0.05),rgba(163,152,217,0.05))",
+    "--semantic-green-foreground": "light-dark(#4d8155,#80f796)",
+    "--purple-50": "#fbfbfe",
+    "--red-500": "#ff6767",
+    "--surface-shadow": "light-dark(rgba(57,40,86,0.075),rgba(0,0,0,0.2))",
+    "--semantic-red-background": "light-dark(#ffd1d1,#382525)",
+    "--badge-amber-foreground": "light-dark(#8c580c,#ffb64a)",
+    "--purple-500": "#ab94ff",
+    "--purple-800": "#3f327e",
+    "--semantic-green-background": "light-dark(#d9ffe0,#223525)",
+    "--neutral-400": "#4b4952",
+    "--purple-700": "#553dcc",
+    "--purple-400": "#c0b6f2",
+    "--neutral-50": "#d0ced9",
+    "--lilac-500": "#a98eff",
+    "--code-type": "#ff68f7",
+    "--surface-border": "light-dark(rgba(126,108,217,0.15),rgba(255,255,255,0.075))",
+    "--button-secondary-foreground": "light-dark(#1b1a1f,#fbfbfe)",
+    "--button-primary-foreground": "light-dark(#fbfbfe,#fbfbfe)",
+    "--semantic-amber": "light-dark(#8c580c,#ffb64a)",
+    "--code-variable": "#fec37b",
+    "--neutral-200": "#817e91",
+    "--cyan-500": "#52c3fc",
+    "--amber-100": "#ffefdb",
+    "--red-600": "#cc3737",
+    "--logo-type": "light-dark(#3f327e,light-dark(#141316,#fbfbfe))",
+    "--pink-500": "#ff68f7",
+    "--text-primary": "light-dark(#141316,#fbfbfe)",
+    "--green-500": "#2edf72",
+    "--diff-add-background-light": "light-dark(#d1f6d7,#0f4b18)",
+    "--purple-100": "#f9f8ff",
+    "--purple-900": "#2e255c",
+    "--amber-500": "#ffb64a",
+    "--badge-purple-foreground": "light-dark(#553dcc,#c0b6f2)",
+    "--badge-purple-background": "light-dark(#f2f0fc,#1c1638)",
+    "--green-100": "#e7fbea",
+    "--neutral-900": "#16161a",
+    "--code-comment": "#52c3fc",
+    "--button-primary-background": "light-dark(#715cd7,#715cd7)",
+    "--button-secondary-background": "light-dark(#f2f0fc,#26252b)",
+    "--text-dim": "light-dark(#a6a4b1,#676573)",
+    "--semantic-green": "#2edf72",
+    "--logo-symbol": "#715cd7",
+    "--purple-600": "#715cd7",
+    "--neutral-950": "#141316",
+    "--code-base": "light-dark(#141316,#fbfbfe)",
+    "--code-string": "#2edf72",
+    "--surface-background": "light-dark(#fbfbfe,#1b1a1f)",
+    "--purple-300": "#dad5f2",
+    "--background-highlight-dim": "light-dark(rgba(115,92,229,0.025),rgba(163,152,217,0.025))",
+    "--text-cta": "light-dark(#553dcc,#ab94ff)",
+    "--amber-700": "#8c580c",
+    "--neutral-700": "#26252b"
+  },
+  "htmlBg": {
+    "color": "rgb(0, 0, 0)",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "backgroundImage": "none",
+    "fontFamily": "\"Times New Roman\"",
+    "fontSize": "13px",
+    "fontWeight": "400",
+    "letterSpacing": "normal",
+    "lineHeight": "normal",
+    "borderRadius": "0px",
+    "border": "0px none rgb(0, 0, 0)",
+    "boxShadow": "none",
+    "backdropFilter": "none",
+    "padding": "0px",
+    "gap": "normal"
+  },
+  "hoverSample": null
+}
