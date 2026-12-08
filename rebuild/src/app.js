@@ -89,7 +89,11 @@ function decorateToolbar() {
   if ($('#btnPickWelcome') && !$('#btnPickWelcome').querySelector('.ui-icon')) $('#btnPickWelcome').prepend(uiIcon('folderOpen'));
   if ($('#btnExport') && !$('#btnExport').querySelector('.ui-icon')) $('#btnExport').prepend(uiIcon('export'));
   const searchBox = document.querySelector('.search-field');
-  if (searchBox && !searchBox.querySelector('.ui-icon')) searchBox.prepend(uiIcon('search'));
+  if (searchBox && !searchBox.querySelector('.ui-icon')) {
+    const ic = uiIcon('search');
+    ic.classList.add('search-icon');
+    searchBox.append(ic);
+  }
   setIconButton($('#btnUp'), 'up');
   setIconButton($('#btnRefresh'), 'refresh');
   setIconButton($('#btnTheme'), 'moon');
@@ -146,9 +150,23 @@ function typeFilterLabel() {
   const parts = [...state.typeFilters].map((k) => names[k]);
   return parts.length > 2 ? `סוג (${parts.length})` : parts.join(' · ');
 }
+function renderFilterChips() {
+  const box = $('#typeFilterChips');
+  if (!box) return;
+  box.replaceChildren();
+  if (!state.typeFilters || !state.typeFilters.size) return;
+  const names = { image: 'תמונות', video: 'וידאו', audio: 'שמע', other: 'אחר' };
+  for (const k of state.typeFilters) {
+    box.append(el('span', { class: 'filter-chip', text: names[k] || k }));
+  }
+}
 function updateTypeFilterBtnLabel() {
   const b = $('#typeFilterBtn');
-  if (b) b.textContent = typeFilterLabel();
+  if (b) {
+    const label = typeFilterLabel();
+    b.textContent = label === 'סוג קובץ' ? '+ סינון' : label;
+  }
+  renderFilterChips();
 }
 function readTypeFiltersFromUI() {
   if ($('#typeFilterAll').checked) return null;
@@ -485,10 +503,13 @@ function renderCrumbs() {
   const c = $('#crumbs');
   c.replaceChildren();
   const parts = [state.root.name, ...state.path];
+  const title = parts[parts.length - 1] || '';
+  const hero = $('#folderHeroTitle');
+  if (hero) hero.replaceChildren(bdiAuto(title));
   parts.forEach((name, i) => {
-    if (i > 0) c.append(el('span', { class: 'sep', text: '‹' }));
-    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, bdiAuto(name));
-    if (i === 0) b.prepend(uiIcon('folder'));
+    if (i > 0) c.append(el('span', { class: 'sep', text: '/' }));
+    const label = el('span', { class: 'crumb-text' }, bdiAuto(name));
+    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, label);
     c.append(b);
   });
 }
@@ -546,7 +567,9 @@ async function renderRecent() {
     box.replaceChildren();
     if (box.id === 'welcomeRecent' && list.length) box.append(el('h3', { text: 'תיקיות אחרונות', style: 'font-size:14px;color:var(--muted)' }));
     if (!list.length) {
-      box.append(el('div', { class: 'empty-small', text: HAS_FS_ACCESS ? 'עדיין אין תיקיות אחרונות' : 'זמין רק בכרום או באדג׳' }));
+      if (box.id === 'welcomeRecent') {
+        box.append(el('div', { class: 'empty-small', text: HAS_FS_ACCESS ? 'עדיין אין תיקיות אחרונות' : 'זמין רק בכרום או באדג׳' }));
+      }
       continue;
     }
     for (const r of list) {
@@ -672,9 +695,12 @@ function appendGalleryCard(g, e) {
   const metaSub = el('div', { class: 'sub' });
   if (e.isDir) metaSub.textContent = 'תיקייה';
   else {
-    metaSub.append(ltrIsolate(formatSize(e.size)));
-    metaSub.append(document.createTextNode(' · '));
-    metaSub.append(ltrIsolate(formatDate(e.mtime)));
+    const line = `${formatSize(e.size)} · ${formatDate(e.mtime)}`;
+    const b = document.createElement('bdi');
+    b.dir = 'ltr';
+    b.className = 'sub-mono';
+    b.textContent = line;
+    metaSub.append(b);
   }
   const card = el('div', { class: 'card' + (e.isDir ? ' dir' : ''), onclick: () => openEntry(e), title: e.name },
     pic, el('div', { class: 'meta' }, el('div', { class: 'nm' }, bdiAuto(e.name)), metaSub));
@@ -691,7 +717,7 @@ function renderGallery(list) {
   for (let i = 0; i < shown; i++) appendGalleryCard(mount, list[i]);
   if (list.length > shown) {
     const btn = el('button', {
-      class: 'pill',
+      class: 'ctrl',
       type: 'button',
       style: 'grid-column:1/-1;justify-self:center;margin:8px 0 4px',
       text: `טען עוד (${list.length - shown} נוספים)`,
@@ -739,6 +765,8 @@ function updateSortUI() {
   setIconButton($('#btnView'), state.view === 'gallery' ? 'list' : 'grid');
   $('#btnView').title = state.view === 'gallery' ? 'מעבר לתצוגת רשימה' : 'מעבר לתצוגת גלריה';
   setIconButton($('#btnSortDir'), state.sortDir === 'asc' ? 'sortAsc' : 'sortDesc');
+  const vs = document.querySelector('.view-switcher');
+  if (vs) vs.dataset.mode = state.view;
 }
 function setSort(field) {
   if (state.sortBy === field) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';

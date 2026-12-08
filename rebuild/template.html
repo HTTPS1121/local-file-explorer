@@ -1,127 +1,123 @@
 <div id="loadingBar" class="loading-bar" hidden aria-hidden="true"></div>
 
 <div class="shell">
-  <header class="command-bar">
-    <div class="command-brand">
-      <span class="brand-glyph" aria-hidden="true"></span>
-      <div class="brand-copy">
-        <span class="brand-title">סייר קבצים</span>
-        <span class="brand-tag">מקומי · ללא שרת</span>
-      </div>
+  <header class="chrome">
+    <div class="chrome-mark brand-glyph" aria-hidden="true"></div>
+    <span class="chrome-wordmark">סייר מקומי</span>
+    <div class="search-field chrome-search">
+      <input id="search" type="search" placeholder="חיפוש…" autocomplete="off" disabled aria-label="חיפוש">
     </div>
-    <div class="command-group">
-      <button id="btnPick" class="pill primary" type="button" title="בחירת תיקייה מהמחשב"><span class="lbl">בחר תיקייה</span></button>
-      <button id="btnUp" class="pill icon-only" type="button" title="תיקייה למעלה (Backspace)" disabled aria-label="תיקייה למעלה"></button>
-      <button id="btnRefresh" class="pill icon-only" type="button" title="רענון התיקייה" disabled aria-label="רענון"></button>
-    </div>
-    <div class="command-group command-group--grow">
-      <div class="search-field">
-        <input id="search" type="search" placeholder="חיפוש לפי שם…" autocomplete="off" disabled aria-label="חיפוש">
-      </div>
-      <div class="filter-menu">
-        <button id="typeFilterBtn" class="pill" type="button" title="סינון לפי סוג" disabled aria-expanded="false" aria-haspopup="true">סוג קובץ</button>
-        <div id="typeFilterPanel" class="filter-panel" hidden role="group" aria-label="סינון סוג">
-          <label class="filter-all"><input type="checkbox" id="typeFilterAll" checked> הכל</label>
-          <label><input type="checkbox" class="type-filter-cb" value="image"> תמונות</label>
-          <label><input type="checkbox" class="type-filter-cb" value="video"> וידאו</label>
-          <label><input type="checkbox" class="type-filter-cb" value="audio"> שמע</label>
-          <label><input type="checkbox" class="type-filter-cb" value="other"> אחר</label>
-        </div>
-      </div>
-      <select id="sortBy" class="pill-select" title="מיון" disabled aria-label="מיון">
-        <option value="name">שם</option>
-        <option value="size">גודל</option>
-        <option value="date">תאריך</option>
-        <option value="type">סוג</option>
-      </select>
-      <button id="btnSortDir" class="pill icon-only" type="button" title="הפוך כיוון מיון" disabled aria-label="כיוון מיון"></button>
-      <button id="btnView" class="pill icon-only" type="button" title="רשימה או גלריה (V)" disabled aria-label="תצוגה"></button>
-      <button id="btnTheme" class="pill icon-only" type="button" title="מצב כהה או בהיר (D)" aria-pressed="false" aria-label="ערכת נושא"></button>
-      <button id="btnExport" class="pill primary" type="button" title="ייצוא (Ctrl+E)" disabled><span class="lbl">ייצוא</span></button>
+    <div class="chrome-end">
+      <button id="btnPick" class="ctrl ctrl--accent" type="button" title="בחירת תיקייה"><span class="lbl">פתיחת תיקייה</span></button>
+      <button id="btnTheme" class="ctrl ctrl--icon" type="button" title="מצב כהה (D)" aria-pressed="false" aria-label="ערכת נושא"></button>
     </div>
   </header>
 
-  <section id="welcome" class="hero-panel">
-    <div class="hero-card">
+  <section id="welcome" class="landing">
+    <div class="landing-inner">
       <span class="ui-icon xl" id="welcomeMark" aria-hidden="true"></span>
-      <h1>סייר קבצים מקומי</h1>
-      <p class="hero-lead">תיקיות מהמחשב — ישירות בדפדפן. הקבצים לא עוזבים את המחשב.</p>
-      <ul class="hero-points" aria-label="יכולות">
-        <li>טבלת תיעוד, גלריה ורשימה עם סינון מרובה</li>
-        <li>תצוגה מקדימה לתמונות, PDF, וידאו ושמע</li>
-        <li>ייצוא HTML, PNG, JPEG והעתקה ללוח — בלי CDN</li>
-      </ul>
-      <button id="btnPickWelcome" class="pill primary hero-cta" type="button">בחר תיקייה</button>
-      <div id="welcomeNotice" class="notice" hidden></div>
-      <div id="welcomeRecent" class="hero-recent"></div>
+      <h1 class="landing-title">קבצים מהמחשב,<br>בלי שרת ובלי העלאה</h1>
+      <p class="landing-sub">טבלת תיעוד, גלריה, תצוגה מקדימה וייצוא HTML או תמונה — הכל בדפדפן.</p>
+      <button id="btnPickWelcome" class="ctrl ctrl--accent ctrl--lg" type="button">בחר תיקייה</button>
+      <div id="welcomeNotice" class="landing-notice" hidden></div>
+      <div id="welcomeRecent" class="landing-recents"></div>
     </div>
   </section>
 
-  <div id="app" class="workspace" hidden>
-    <aside class="explorer-rail">
-      <section class="rail-card">
-        <h3>תיקיות משנה</h3>
-        <div id="subdirs" class="rail-scroll"></div>
+  <div id="app" class="explorer" hidden>
+    <header class="folder-hero">
+      <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
+      <h1 id="folderHeroTitle" class="folder-title"></h1>
+      <div id="stats" class="folder-metrics"></div>
+      <section id="folderStatsPanel" class="folder-breakdown" hidden>
+        <div id="folderStats" class="breakdown-chips"></div>
       </section>
-      <section class="rail-card">
-        <h3>תיקיות אחרונות</h3>
-        <div id="recent" class="rail-scroll"></div>
-      </section>
-      <section id="folderStatsPanel" class="rail-card" hidden>
-        <h3>סטטיסטיקות</h3>
-        <div id="folderStats"></div>
-      </section>
-      <section id="fallbackInfo" class="rail-card rail-card--warn" hidden>
-        <p class="notice-inline">מצב גיבוי — צילום מצב לקריאה בלבד. לרענון יש לבחור את התיקייה מחדש.</p>
-      </section>
-    </aside>
-    <main class="explorer-stage">
-      <div class="stage-head">
-        <nav id="crumbs" class="crumbs" aria-label="נתיב"></nav>
-        <div id="stats" class="stats-chip"></div>
+    </header>
+
+    <div class="cmd-bar">
+      <div class="cmd-bar-start">
+        <button id="btnUp" class="ctrl ctrl--icon" type="button" title="תיקייה למעלה (Backspace)" disabled aria-label="למעלה"></button>
+        <button id="btnRefresh" class="ctrl ctrl--icon" type="button" title="רענון" disabled aria-label="רענון"></button>
+        <div class="view-switcher" aria-label="תצוגה">
+          <span class="view-switcher__label" data-for="list">רשימה</span>
+          <button id="btnView" class="view-switcher__toggle ctrl ctrl--icon" type="button" title="החלפת תצוגה (V)" disabled aria-label="תצוגה"></button>
+          <span class="view-switcher__label" data-for="gallery">גלריה</span>
+        </div>
       </div>
-      <div id="content" class="stage-body"></div>
-    </main>
+      <div class="cmd-bar-center">
+        <div class="filter-chips-wrap">
+          <div id="typeFilterChips" class="filter-chips" aria-live="polite"></div>
+          <div class="filter-menu">
+            <button id="typeFilterBtn" class="ctrl ctrl--chip" type="button" disabled aria-expanded="false" aria-haspopup="true">+ סינון</button>
+            <div id="typeFilterPanel" class="filter-popover" hidden role="group" aria-label="סינון סוג">
+              <label class="filter-popover__all"><input type="checkbox" id="typeFilterAll" checked> הכל</label>
+              <label><input type="checkbox" class="type-filter-cb" value="image"> תמונות</label>
+              <label><input type="checkbox" class="type-filter-cb" value="video"> וידאו</label>
+              <label><input type="checkbox" class="type-filter-cb" value="audio"> שמע</label>
+              <label><input type="checkbox" class="type-filter-cb" value="other"> אחר</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cmd-bar-end">
+        <select id="sortBy" class="ctrl ctrl--select" title="מיון" disabled aria-label="מיון">
+          <option value="name">שם</option>
+          <option value="size">גודל</option>
+          <option value="date">תאריך</option>
+          <option value="type">סוג</option>
+        </select>
+        <button id="btnSortDir" class="ctrl ctrl--icon" type="button" title="כיוון מיון" disabled aria-label="כיוון"></button>
+        <button id="btnExport" class="ctrl ctrl--accent" type="button" title="ייצוא (Ctrl+E)" disabled><span class="lbl">ייצוא</span></button>
+      </div>
+    </div>
+
+    <div id="subdirs" class="subdir-rail"></div>
+
+    <div id="fallbackInfo" class="fallback-banner" hidden>
+      <span>מצב גיבוי — קריאה בלבד. לרענון בחרו את התיקייה מחדש.</span>
+    </div>
+
+    <div id="recent" class="recent-rail"></div>
+
+    <div id="content" class="surface"></div>
   </div>
 
   <input type="file" id="dirInput" webkitdirectory multiple hidden>
 
-  <div id="overlay" class="viewer-backdrop" hidden>
-    <div class="viewer-frame lightbox">
-      <div class="lb-top">
-        <span id="lbTitle" class="lb-title"></span>
-        <span id="lbInfo" class="lb-info"></span>
-        <button id="lbDownload" class="pill compact" type="button" title="שמירת עותק"><span class="lbl">שמור עותק</span></button>
-        <button id="lbClose" class="pill icon-only ghost" type="button" title="סגירה (Esc)" aria-label="סגירה"></button>
+  <div id="overlay" class="backdrop" hidden>
+    <div class="viewer lightbox">
+      <div class="viewer-top">
+        <span id="lbTitle" class="viewer-name"></span>
+        <span id="lbInfo" class="viewer-meta"></span>
+        <button id="lbDownload" class="ctrl ctrl--sm" type="button"><span class="lbl">שמירה</span></button>
+        <button id="lbClose" class="ctrl ctrl--icon ctrl--ghost" type="button" aria-label="סגירה"></button>
       </div>
-      <div id="lbStage" class="lb-stage">
-        <button id="lbPrev" class="lb-nav prev" type="button" title="הקודם (חץ ימינה)" aria-label="הקודם"></button>
-        <div id="lbContent" class="lb-content"></div>
-        <button id="lbNext" class="lb-nav next" type="button" title="הבא (חץ שמאלה)" aria-label="הבא"></button>
+      <div id="lbStage" class="viewer-stage">
+        <button id="lbPrev" class="viewer-nav prev" type="button" aria-label="הקודם"></button>
+        <div id="lbContent" class="viewer-body"></div>
+        <button id="lbNext" class="viewer-nav next" type="button" aria-label="הבא"></button>
       </div>
-      <div id="lbBottom" class="lb-bottom"><span id="lbCounter"></span></div>
+      <div id="lbBottom" class="viewer-foot"><span id="lbCounter"></span></div>
     </div>
   </div>
 
-  <div id="exportOverlay" class="viewer-backdrop export-overlay" hidden aria-modal="true">
+  <div id="exportOverlay" class="backdrop export-backdrop" hidden aria-modal="true">
     <div class="export-shell" role="dialog" aria-labelledby="exportTitle">
+      <button id="expClose" class="ctrl ctrl--icon ctrl--ghost export-close" type="button" aria-label="סגירה"></button>
       <div class="export-head">
-        <div>
-          <h2 id="exportTitle">ייצוא תיעוד</h2>
-          <p class="export-subtitle">תצוגה מקדימה חיה · פלט עצמאי ללא אינטרנט</p>
-        </div>
-        <button id="expClose" class="pill icon-only ghost" type="button" title="סגירה (Esc)" aria-label="סגירה"></button>
+        <h2 id="exportTitle">ייצוא תיעוד</h2>
+        <p class="export-subtitle">תצוגה מקדימה חיה · ללא CDN</p>
       </div>
       <div class="export-body">
         <div class="export-preview-wrap">
           <div class="export-preview-label">תצוגה מקדימה</div>
-          <iframe id="expPreview" title="תצוגה מקדימה של הייצוא" sandbox="allow-same-origin"></iframe>
+          <iframe id="expPreview" title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>
         </div>
         <aside class="export-settings">
           <div class="panel-section">
             <h3>מה לייצא</h3>
             <label class="choice"><input type="radio" name="expScope" value="all" checked> כל הקבצים בתיקייה</label>
-            <label class="choice" id="expScopeSelectedRow" hidden><input type="radio" name="expScope" value="selected"> רק פריטים שנבחרו</label>
+            <label class="choice" id="expScopeSelectedRow" hidden><input type="radio" name="expScope" value="selected"> פריטים שנבחרו</label>
             <label class="choice" hidden><input type="radio" name="expScope" value="audio" id="expScopeLegacyAudio"> אודיו (בדיקות)</label>
             <label class="choice" hidden><input type="radio" name="expScope" value="video" id="expScopeLegacyVideo"> וידאו (בדיקות)</label>
           </div>
@@ -135,18 +131,18 @@
           <div class="panel-section">
             <h3>סוג ייצוא</h3>
             <label class="choice"><input type="radio" name="expMode" value="old" checked> טבלת תיעוד</label>
-            <label class="choice"><input type="radio" name="expMode" value="both"> גלריית תמונות ורשימה</label>
-            <label class="choice gallery-opts" hidden><input type="checkbox" id="expRecursive"> לכלול תת תיקיות</label>
-            <label class="choice gallery-opts" hidden><input type="checkbox" id="expFull"> תמונות בגודל מלא</label>
+            <label class="choice"><input type="radio" name="expMode" value="both"> גלריה + רשימה</label>
+            <label class="choice gallery-opts" hidden><input type="checkbox" id="expRecursive"> תת־תיקיות</label>
+            <label class="choice gallery-opts" hidden><input type="checkbox" id="expFull"> תמונות מלאות</label>
           </div>
           <div class="panel-section">
             <h3>פלט</h3>
-            <div class="seg-row" id="expOutGroup" role="group" aria-label="פורמט פלט">
+            <div class="seg-row" id="expOutGroup" role="group">
               <button type="button" class="seg active" data-out="html">HTML</button>
               <button type="button" class="seg" data-out="png">PNG</button>
               <button type="button" class="seg" data-out="jpg">JPEG</button>
             </div>
-            <p class="stack-gap"><button type="button" id="expCopy" class="pill">העתק HTML</button></p>
+            <p class="stack-gap"><button type="button" id="expCopy" class="ctrl">העתק HTML</button></p>
           </div>
           <div class="panel-section old-opts">
             <h3>רוחב עמודות</h3>
@@ -156,11 +152,11 @@
               <label>אורך <input type="number" id="expWDur" min="50" max="300"></label>
             </div>
             <h3>תצוגה</h3>
-            <label class="choice"><input type="checkbox" id="expExt" checked> הצג סיומות</label>
-            <label class="choice"><input type="checkbox" id="expDirs" checked> כלול תיקיות משנה</label>
+            <label class="choice"><input type="checkbox" id="expExt" checked> סיומות</label>
+            <label class="choice"><input type="checkbox" id="expDirs" checked> תיקיות משנה</label>
             <h3>הדגשת שם</h3>
-            <label class="choice"><input type="checkbox" id="expBBefore"> לפני המקף האחרון</label>
-            <label class="choice"><input type="checkbox" id="expBAfter" checked> אחרי המקף האחרון</label>
+            <label class="choice"><input type="checkbox" id="expBBefore"> לפני מקף</label>
+            <label class="choice"><input type="checkbox" id="expBAfter" checked> אחרי מקף</label>
             <label class="choice"><input type="checkbox" id="expBBrackets"> סוגריים</label>
             <label class="choice"><input type="checkbox" id="expBExt"> סיומת</label>
             <h3>מסגרת</h3>
@@ -175,8 +171,8 @@
       <div class="export-foot">
         <span id="expSummary" class="hint foot-hint"></span>
         <div class="actions">
-          <button id="expGo" class="pill primary" type="button">צור ושמור<kbd>Ctrl+Enter</kbd></button>
-          <button id="expCancel" class="pill" type="button">ביטול</button>
+          <button id="expGo" class="ctrl ctrl--accent" type="button">שמירה<kbd>Ctrl+Enter</kbd></button>
+          <button id="expCancel" class="ctrl" type="button">ביטול</button>
         </div>
       </div>
     </div>

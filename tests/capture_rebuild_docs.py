@@ -62,6 +62,21 @@ async def main():
             )
             await ctx.close()
 
+        # dark mode — main list + gallery (folder loaded)
+        ctx = await b.new_context(viewport={"width": 1280, "height": 800})
+        page = await ctx.new_page()
+        await page.goto("http://127.0.0.1:18765/index.html")
+        await page.set_input_files("#dirInput", D)
+        await page.wait_for_selector("#app:not([hidden])")
+        await page.wait_for_timeout(900)
+        await page.click("#btnTheme")
+        await page.wait_for_timeout(200)
+        await shot(page, "main-list-1280-dark.png")
+        await page.click("#btnView")
+        await page.wait_for_timeout(700)
+        await shot(page, "gallery-1280-dark.png")
+        await ctx.close()
+
         # exported PNG from documentation table
         ctx = await b.new_context(
             viewport={"width": 1280, "height": 800}, accept_downloads=True
