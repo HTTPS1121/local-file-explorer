@@ -644,6 +644,630 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
   .ctrl--accent .lbl { display: none; }
   .gallery { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; padding: 12px; }
 }
+
+/* Stitch Loop deep layer — overrides only; no backdrop-filter on #content .surface (breaks thumb IO) */
+
+:root {
+  --dur: 0.22s;
+  --dur-slow: 0.45s;
+  --space-hero: clamp(40px, 7vh, 88px);
+}
+
+.label-latin { letter-spacing: 0.14em; }
+
+.display-title {
+  font-weight: 300;
+  font-size: clamp(2.6rem, 6.8vw, 4.25rem);
+  line-height: 0.98;
+  color: var(--ink);
+}
+.display-title--sm {
+  font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.stitch-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.stitch-glyphs {
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  width: min(105%, 940px);
+  transform: translateX(-50%);
+  color: rgba(251, 251, 254, 0.55);
+}
+.stitch-glyphs--compact { bottom: -18%; opacity: 0.85; }
+.glyph-watermark { fill: currentColor; opacity: 0.28; font-family: var(--font); font-weight: 300; }
+.glyph-node { filter: drop-shadow(0 0 6px rgba(113, 92, 215, 0.45)); }
+html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
+
+.chrome {
+  min-height: var(--chrome-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px 16px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 22px 12px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+.chrome-leading { justify-self: start; min-width: 0; width: 100%; max-width: 300px; }
+.chrome-brand {
+  justify-self: center;
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.chrome-mark {
+  width: auto;
+  min-width: 38px;
+  height: 22px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.chrome-mark .ui-icon { display: none; }
+.chrome-mark::before, .chrome-mark::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbfbfe;
+}
+.chrome-wordmark { font-size: 0.9rem; color: var(--ink); }
+.chrome-tag {
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  font-size: 0.55rem;
+}
+.chrome-search { width: 100%; max-width: none; }
+.chrome-end { justify-self: end; grid-column: 3; display: flex; gap: 8px; }
+
+.ctrl:hover:not(:disabled) { transform: translateY(-1px); }
+.ctrl--glass {
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, color-mix(in srgb, #52c3fc 18%, #fbfbfe), color-mix(in srgb, #c0b6f2 42%, #fbfbfe) 55%, color-mix(in srgb, #ff68f7 10%, #fbfbfe));
+  box-shadow: 0 0 28px rgba(82, 195, 252, 0.22), 0 0 40px rgba(169, 142, 255, 0.16);
+  backdrop-filter: blur(10px);
+}
+.ctrl--glass:hover:not(:disabled) { transform: translateY(-2px); }
+.ctrl--accent.ctrl--glass { color: var(--ink); }
+.landing .ctrl--lg.ctrl--glass { min-height: 48px; padding: 0 32px; font-size: 1rem; }
+
+.landing {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-hero) 24px clamp(96px, 14vh, 140px);
+  min-height: calc(100dvh - var(--chrome-h));
+}
+.landing-inner {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  animation: stitch-fade-up var(--dur-slow) var(--ease) backwards;
+}
+.landing-kicker { margin: 0 0 18px; }
+.landing-title { margin: 16px 0 18px; }
+.landing-sub { margin: 0 0 36px; font-size: 1.05rem; max-width: 42ch; line-height: 1.6; }
+
+.explorer { max-width: 1080px; padding: 8px 28px 72px; }
+.folder-hero {
+  position: relative;
+  text-align: center;
+  padding: 40px 0 32px;
+  margin-bottom: 24px;
+  border-bottom: none;
+  overflow: hidden;
+}
+.folder-hero > :not(.stitch-scene) { position: relative; z-index: 1; }
+.stitch-scene--folder { height: 160px; inset: -20px 0 auto; }
+.hero-kicker { margin: 0 0 10px; text-align: center; }
+
+.path-trail {
+  position: relative;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 0 0 18px;
+  padding: 12px 4px;
+}
+.path-trail::before {
+  content: "";
+  position: absolute;
+  inset-inline: 5%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), #52c3fc, transparent);
+  opacity: 0.4;
+  z-index: 0;
+}
+.path-trail .trail-node {
+  position: relative;
+  z-index: 1;
+  max-width: min(220px, 42vw);
+  padding: 7px 14px 7px 20px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.path-trail .trail-node::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-50%);
+  box-shadow: 0 0 10px var(--accent-glow-lilac);
+}
+.path-trail button:hover:not(.current) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--ink); }
+.path-trail button.current { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.trail-connector {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #52c3fc);
+  opacity: 0.55;
+  z-index: 1;
+}
+.folder-title { margin: 0 0 14px; text-align: center; }
+.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; }
+
+.cmd-bar {
+  position: relative;
+  z-index: 6;
+  margin-bottom: 20px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(22px);
+}
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"]::before,
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #52c3fc, var(--accent));
+}
+
+.filter-popover {
+  z-index: 60;
+  min-width: 208px;
+  border-radius: var(--radius-lg);
+  animation: stitch-fade-up 0.28s var(--ease);
+}
+
+.fallback-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink-secondary);
+  border: 1px solid color-mix(in srgb, #ffb64a 28%, var(--line));
+}
+.fallback-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffb64a; animation: stitch-pulse 2.2s ease-in-out infinite; }
+.fallback-tag { font-size: 0.55rem; padding: 3px 8px; border: 1px solid color-mix(in srgb, #ffb64a 35%, var(--line)); border-radius: var(--radius-pill); color: var(--warn-ink); }
+.fallback-msg { flex: 1 1 200px; }
+
+.surface {
+  background: color-mix(in srgb, var(--surface) 96%, #ffffff);
+  border-radius: calc(var(--radius-lg) + 4px);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="dark"] .surface { background: color-mix(in srgb, var(--surface) 96%, #000); }
+
+.kind-badge { width: 2.75rem; height: 2.75rem; border-radius: 14px; }
+.kind-badge .ui-icon, .kind-badge svg { width: 1.35rem; height: 1.35rem; }
+.thumb-sm { width: 44px; height: 44px; border-radius: 12px; }
+
+.list--enter tbody tr { animation: stitch-row-in var(--dur-slow) var(--ease) backwards; }
+.list--enter tbody tr:nth-child(1) { animation-delay: 0.03s; }
+.list--enter tbody tr:nth-child(2) { animation-delay: 0.05s; }
+.list--enter tbody tr:nth-child(3) { animation-delay: 0.07s; }
+.list--enter tbody tr:nth-child(4) { animation-delay: 0.09s; }
+.list--enter tbody tr:nth-child(n+5) { animation-delay: 0.11s; }
+
+.no-results { padding: 72px 28px 80px; font-size: 1rem; color: var(--ink-secondary); }
+.no-results::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: radial-gradient(circle at 30% 30%, var(--accent-soft), transparent 65%);
+}
+
+.gallery { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 18px; padding: 22px; }
+.card { border-radius: calc(var(--radius) + 2px); }
+.card:hover { box-shadow: var(--shadow-md), 0 0 28px rgba(113, 92, 215, 0.1); }
+.card .pic .kind-badge { width: 3rem; height: 3rem; border-radius: 16px; }
+
+.export-shell {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-radius: calc(var(--radius-lg) + 6px);
+  box-shadow: var(--shadow-md), 0 0 64px rgba(113, 92, 215, 0.14);
+  backdrop-filter: blur(26px);
+  animation: stitch-fade-up var(--dur-slow) var(--ease);
+}
+.export-head { text-align: center; background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 35%, transparent), transparent); }
+.export-kicker { margin: 0 0 6px; text-align: center; }
+.export-preview-label { display: flex; flex-direction: column; gap: 2px; }
+.export-preview-kicker { font-size: 0.55rem; }
+.export-preview-he { font-size: 0.78rem; color: var(--ink-secondary); }
+
+.exp-advanced { border-radius: var(--radius); background: color-mix(in srgb, var(--surface-2) 85%, transparent); }
+
+@keyframes stitch-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stitch-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stitch-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (max-width: 900px) {
+  .chrome {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+  }
+  .chrome-leading { max-width: 100%; order: 2; width: 100%; }
+  .chrome-brand { order: 1; grid-column: 1; }
+  .chrome-end { order: 3; grid-column: 1; justify-self: stretch; justify-content: center; }
+  .chrome-tag { display: none; }
+  .cmd-bar { border-radius: var(--radius-lg); }
+}
+@media (max-width: 520px) {
+  .display-title { font-size: clamp(2rem, 9vw, 2.75rem); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .trail-connector { width: 14px; flex-basis: 14px; }
+}
+
+
+/* Stitch Loop deep layer — overrides only; no backdrop-filter on #content .surface (breaks thumb IO) */
+
+:root {
+  --dur: 0.22s;
+  --dur-slow: 0.45s;
+  --space-hero: clamp(40px, 7vh, 88px);
+}
+
+.label-latin { letter-spacing: 0.14em; }
+
+.display-title {
+  font-weight: 300;
+  font-size: clamp(2.6rem, 6.8vw, 4.25rem);
+  line-height: 0.98;
+  color: var(--ink);
+}
+.display-title--sm {
+  font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.stitch-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.stitch-glyphs {
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  width: min(105%, 940px);
+  transform: translateX(-50%);
+  color: rgba(251, 251, 254, 0.55);
+}
+.stitch-glyphs--compact { bottom: -18%; opacity: 0.85; }
+.glyph-watermark { fill: currentColor; opacity: 0.28; font-family: var(--font); font-weight: 300; }
+.glyph-node { filter: drop-shadow(0 0 6px rgba(113, 92, 215, 0.45)); }
+html[data-theme="dark"] .stitch-glyphs { color: rgba(255, 255, 255, 0.07); }
+
+.chrome {
+  min-height: var(--chrome-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px 16px;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 22px 12px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+.chrome-leading { justify-self: start; min-width: 0; width: 100%; max-width: 300px; }
+.chrome-brand {
+  justify-self: center;
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.chrome-mark {
+  width: auto;
+  min-width: 38px;
+  height: 22px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.chrome-mark .ui-icon { display: none; }
+.chrome-mark::before, .chrome-mark::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbfbfe;
+}
+.chrome-wordmark { font-size: 0.9rem; color: var(--ink); }
+.chrome-tag {
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  font-size: 0.55rem;
+}
+.chrome-search { width: 100%; max-width: none; }
+.chrome-end { justify-self: end; grid-column: 3; display: flex; gap: 8px; }
+
+.ctrl:hover:not(:disabled) { transform: translateY(-1px); }
+.ctrl--glass {
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, color-mix(in srgb, #52c3fc 18%, #fbfbfe), color-mix(in srgb, #c0b6f2 42%, #fbfbfe) 55%, color-mix(in srgb, #ff68f7 10%, #fbfbfe));
+  box-shadow: 0 0 28px rgba(82, 195, 252, 0.22), 0 0 40px rgba(169, 142, 255, 0.16);
+  backdrop-filter: blur(10px);
+}
+.ctrl--glass:hover:not(:disabled) { transform: translateY(-2px); }
+.ctrl--accent.ctrl--glass { color: var(--ink); }
+.landing .ctrl--lg.ctrl--glass { min-height: 48px; padding: 0 32px; font-size: 1rem; }
+
+.landing {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-hero) 24px clamp(96px, 14vh, 140px);
+  min-height: calc(100dvh - var(--chrome-h));
+}
+.landing-inner {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  animation: stitch-fade-up var(--dur-slow) var(--ease) backwards;
+}
+.landing-kicker { margin: 0 0 18px; }
+.landing-title { margin: 16px 0 18px; }
+.landing-sub { margin: 0 0 36px; font-size: 1.05rem; max-width: 42ch; line-height: 1.6; }
+
+.explorer { max-width: 1080px; padding: 8px 28px 72px; }
+.folder-hero {
+  position: relative;
+  text-align: center;
+  padding: 40px 0 32px;
+  margin-bottom: 24px;
+  border-bottom: none;
+  overflow: hidden;
+}
+.folder-hero > :not(.stitch-scene) { position: relative; z-index: 1; }
+.stitch-scene--folder { height: 160px; inset: -20px 0 auto; }
+.hero-kicker { margin: 0 0 10px; text-align: center; }
+
+.path-trail {
+  position: relative;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 0 0 18px;
+  padding: 12px 4px;
+}
+.path-trail::before {
+  content: "";
+  position: absolute;
+  inset-inline: 5%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), #52c3fc, transparent);
+  opacity: 0.4;
+  z-index: 0;
+}
+.path-trail .trail-node {
+  position: relative;
+  z-index: 1;
+  max-width: min(220px, 42vw);
+  padding: 7px 14px 7px 20px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.path-trail .trail-node::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-50%);
+  box-shadow: 0 0 10px var(--accent-glow-lilac);
+}
+.path-trail button:hover:not(.current) { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--ink); }
+.path-trail button.current { color: var(--ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.trail-connector {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), #52c3fc);
+  opacity: 0.55;
+  z-index: 1;
+}
+.folder-title { margin: 0 0 14px; text-align: center; }
+.folder-metrics { text-align: center; font-size: 0.95rem; font-weight: 400; }
+
+.cmd-bar {
+  position: relative;
+  z-index: 6;
+  margin-bottom: 20px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(22px);
+}
+button.view-switcher[data-mode="list"] .view-seg[data-for="list"]::before,
+button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #52c3fc, var(--accent));
+}
+
+.filter-popover {
+  z-index: 60;
+  min-width: 208px;
+  border-radius: var(--radius-lg);
+  animation: stitch-fade-up 0.28s var(--ease);
+}
+
+.fallback-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 11px 16px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink-secondary);
+  border: 1px solid color-mix(in srgb, #ffb64a 28%, var(--line));
+}
+.fallback-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffb64a; animation: stitch-pulse 2.2s ease-in-out infinite; }
+.fallback-tag { font-size: 0.55rem; padding: 3px 8px; border: 1px solid color-mix(in srgb, #ffb64a 35%, var(--line)); border-radius: var(--radius-pill); color: var(--warn-ink); }
+.fallback-msg { flex: 1 1 200px; }
+
+.surface {
+  background: color-mix(in srgb, var(--surface) 96%, #ffffff);
+  border-radius: calc(var(--radius-lg) + 4px);
+  box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="dark"] .surface { background: color-mix(in srgb, var(--surface) 96%, #000); }
+
+.kind-badge { width: 2.75rem; height: 2.75rem; border-radius: 14px; }
+.kind-badge .ui-icon, .kind-badge svg { width: 1.35rem; height: 1.35rem; }
+.thumb-sm { width: 44px; height: 44px; border-radius: 12px; }
+
+.list--enter tbody tr { animation: stitch-row-in var(--dur-slow) var(--ease) backwards; }
+.list--enter tbody tr:nth-child(1) { animation-delay: 0.03s; }
+.list--enter tbody tr:nth-child(2) { animation-delay: 0.05s; }
+.list--enter tbody tr:nth-child(3) { animation-delay: 0.07s; }
+.list--enter tbody tr:nth-child(4) { animation-delay: 0.09s; }
+.list--enter tbody tr:nth-child(n+5) { animation-delay: 0.11s; }
+
+.no-results { padding: 72px 28px 80px; font-size: 1rem; color: var(--ink-secondary); }
+.no-results::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: radial-gradient(circle at 30% 30%, var(--accent-soft), transparent 65%);
+}
+
+.gallery { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 18px; padding: 22px; }
+.card { border-radius: calc(var(--radius) + 2px); }
+.card:hover { box-shadow: var(--shadow-md), 0 0 28px rgba(113, 92, 215, 0.1); }
+.card .pic .kind-badge { width: 3rem; height: 3rem; border-radius: 16px; }
+
+.export-shell {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-radius: calc(var(--radius-lg) + 6px);
+  box-shadow: var(--shadow-md), 0 0 64px rgba(113, 92, 215, 0.14);
+  backdrop-filter: blur(26px);
+  animation: stitch-fade-up var(--dur-slow) var(--ease);
+}
+.export-head { text-align: center; background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 35%, transparent), transparent); }
+.export-kicker { margin: 0 0 6px; text-align: center; }
+.export-preview-label { display: flex; flex-direction: column; gap: 2px; }
+.export-preview-kicker { font-size: 0.55rem; }
+.export-preview-he { font-size: 0.78rem; color: var(--ink-secondary); }
+
+.exp-advanced { border-radius: var(--radius); background: color-mix(in srgb, var(--surface-2) 85%, transparent); }
+
+@keyframes stitch-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stitch-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes stitch-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (max-width: 900px) {
+  .chrome {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+  }
+  .chrome-leading { max-width: 100%; order: 2; width: 100%; }
+  .chrome-brand { order: 1; grid-column: 1; }
+  .chrome-end { order: 3; grid-column: 1; justify-self: stretch; justify-content: center; }
+  .chrome-tag { display: none; }
+  .cmd-bar { border-radius: var(--radius-lg); }
+}
+@media (max-width: 520px) {
+  .display-title { font-size: clamp(2rem, 9vw, 2.75rem); }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); }
+  .trail-connector { width: 14px; flex-basis: 14px; }
+}
+
 </style>
 </head>
 <body>
@@ -651,23 +1275,46 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
 
 <div class="shell">
   <header class="chrome">
-    <div class="chrome-mark brand-glyph" aria-hidden="true"></div>
-    <span class="chrome-wordmark">סייר מקומי</span>
-    <div class="search-field chrome-search">
-      <input id="search" type="search" placeholder="חיפוש…" autocomplete="off" disabled aria-label="חיפוש">
+    <div class="chrome-leading">
+      <div class="search-field chrome-search">
+        <input id="search" type="search" placeholder="חיפוש…" autocomplete="off" disabled aria-label="חיפוש">
+      </div>
+    </div>
+    <div class="chrome-brand">
+      <div class="chrome-mark brand-glyph" aria-hidden="true"></div>
+      <span class="chrome-wordmark">סייר מקומי</span>
+      <span class="label-latin chrome-tag">LOCAL</span>
     </div>
     <div class="chrome-end">
-      <button id="btnPick" class="ctrl ctrl--accent" type="button" title="בחירת תיקייה"><span class="lbl">פתיחת תיקייה</span></button>
+      <button id="btnPick" class="ctrl ctrl--accent ctrl--glass" type="button" title="בחירת תיקייה"><span class="lbl">פתיחת תיקייה</span></button>
       <button id="btnTheme" class="ctrl ctrl--icon" type="button" title="מצב כהה (D)" aria-pressed="false" aria-label="ערכת נושא"></button>
     </div>
   </header>
 
   <section id="welcome" class="landing">
+    <div class="stitch-scene stitch-scene--hero" aria-hidden="true">
+      <svg class="stitch-glyphs" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="stitchLoopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.9"/>
+            <stop offset="55%" stop-color="#715cd7"/>
+            <stop offset="100%" stop-color="#ff68f7" stop-opacity="0.85"/>
+          </linearGradient>
+        </defs>
+        <circle class="glyph-ring" cx="220" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
+        <circle class="glyph-ring" cx="580" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
+        <path d="M338 300 C420 180 520 220 462 300" fill="none" stroke="url(#stitchLoopGrad)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="338" cy="300" r="6" fill="#141316" class="glyph-node"/>
+        <circle cx="462" cy="300" r="6" fill="#715cd7" class="glyph-node"/>
+        <text x="450" y="130" text-anchor="middle" class="glyph-watermark" font-size="128" font-weight="300">LOOP</text>
+      </svg>
+    </div>
     <div class="landing-inner">
+      <p class="label-latin landing-kicker">LOCAL FILES</p>
       <span class="ui-icon xl" id="welcomeMark" aria-hidden="true"></span>
-      <h1 class="landing-title">קבצים מהמחשב,<br>בלי שרת ובלי העלאה</h1>
+      <h1 class="landing-title display-title">קבצים מהמחשב,<br>בלי שרת ובלי העלאה</h1>
       <p class="landing-sub">טבלת תיעוד, גלריה, תצוגה מקדימה וייצוא HTML או תמונה — הכל בדפדפן.</p>
-      <button id="btnPickWelcome" class="ctrl ctrl--accent ctrl--lg" type="button">בחר תיקייה</button>
+      <button id="btnPickWelcome" class="ctrl ctrl--accent ctrl--lg ctrl--glass" type="button">בחר תיקייה</button>
       <div id="welcomeNotice" class="landing-notice" hidden></div>
       <div id="welcomeRecent" class="landing-recents"></div>
     </div>
@@ -675,8 +1322,24 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
 
   <div id="app" class="explorer" hidden>
     <header class="folder-hero">
+      <div class="stitch-scene stitch-scene--folder" aria-hidden="true">
+        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="stitchLoopGradSm" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#52c3fc"/>
+              <stop offset="100%" stop-color="#ab94ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="glyph-ring" cx="160" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
+          <circle class="glyph-ring" cx="420" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
+          <path d="M232 120 H348" stroke="url(#stitchLoopGradSm)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="232" cy="120" r="4.5" fill="#141316" class="glyph-node"/>
+          <circle cx="348" cy="120" r="4.5" fill="#715cd7" class="glyph-node"/>
+        </svg>
+      </div>
+      <p id="folderKicker" class="label-latin hero-kicker" dir="ltr" lang="en">LOCAL FILES</p>
       <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
-      <h1 id="folderHeroTitle" class="folder-title"></h1>
+      <h1 id="folderHeroTitle" class="folder-title display-title"></h1>
       <div id="stats" class="folder-metrics"></div>
       <section id="folderStatsPanel" class="folder-breakdown" hidden>
         <div id="folderStats" class="breakdown-chips"></div>
@@ -722,7 +1385,9 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
     <div id="subdirs" class="subdir-rail"></div>
 
     <div id="fallbackInfo" class="fallback-banner" hidden>
-      <span>מצב גיבוי — קריאה בלבד. לרענון בחרו את התיקייה מחדש.</span>
+      <span class="fallback-dot" aria-hidden="true"></span>
+      <span class="label-latin fallback-tag">READ ONLY</span>
+      <span class="fallback-msg">מצב גיבוי — קריאה בלבד. לרענון בחרו את התיקייה מחדש.</span>
     </div>
 
     <div id="recent" class="recent-rail"></div>
@@ -753,12 +1418,13 @@ button.view-switcher[data-mode="gallery"] .view-seg[data-for="gallery"] .ui-icon
     <div class="export-shell" role="dialog" aria-labelledby="exportTitle">
       <button id="expClose" class="ctrl ctrl--icon ctrl--ghost export-close" type="button" aria-label="סגירה"></button>
       <div class="export-head">
-        <h2 id="exportTitle">ייצוא תיעוד</h2>
+        <p class="label-latin export-kicker">EXPORT · LIVE PREVIEW</p>
+        <h2 id="exportTitle" class="display-title display-title--sm">ייצוא תיעוד</h2>
         <p class="export-subtitle">תצוגה מקדימה חיה · ללא CDN</p>
       </div>
       <div class="export-body">
         <div class="export-preview-wrap">
-          <div class="export-preview-label">תצוגה מקדימה</div>
+          <div class="export-preview-label"><span class="label-latin export-preview-kicker">PREVIEW</span><span class="export-preview-he">תצוגה מקדימה</span></div>
           <iframe id="expPreview" title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>
         </div>
         <aside class="export-settings">
@@ -1388,6 +2054,15 @@ function renderAll() {
   $('#btnUp').disabled = state.path.length === 0;
 }
 
+function folderKickerLatin(parts) {
+  if (!parts.length) return 'LOCAL FILES';
+  const allAscii = parts.every((p) => /^[\x20-\x7E]+$/.test(p));
+  if (allAscii) return '/' + parts.join('/');
+  const depth = Math.max(0, parts.length - 1);
+  if (depth === 0) return 'LOCAL · ROOT';
+  return `LOCAL · ${depth} LEVEL${depth === 1 ? '' : 'S'}`;
+}
+
 function renderCrumbs() {
   const c = $('#crumbs');
   c.replaceChildren();
@@ -1395,10 +2070,15 @@ function renderCrumbs() {
   const title = parts[parts.length - 1] || '';
   const hero = $('#folderHeroTitle');
   if (hero) hero.replaceChildren(bdiAuto(title));
+  const kicker = $('#folderKicker');
+  if (kicker) kicker.textContent = folderKickerLatin(parts);
   parts.forEach((name, i) => {
-    if (i > 0) c.append(el('span', { class: 'sep', text: '/' }));
+    if (i > 0) c.append(el('span', { class: 'trail-connector', 'aria-hidden': 'true' }));
     const label = el('span', { class: 'crumb-text' }, bdiAuto(name));
-    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, label);
+    const b = el('button', {
+      class: i === parts.length - 1 ? 'current trail-node' : 'trail-node',
+      onclick: () => navigateTo(state.path.slice(0, i)),
+    }, label);
     c.append(b);
   });
 }
@@ -1543,7 +2223,7 @@ function appendListRow(tbody, e, index, list) {
 }
 
 function renderList(list) {
-  const table = el('table', { class: 'list' });
+  const table = el('table', { class: 'list list--enter' });
   const thead = el('thead', {}, el('tr', {},
     headerCell('שם', 'name'),
     headerCell('גודל', 'size', 'col-size'),

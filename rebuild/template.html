@@ -2,23 +2,46 @@
 
 <div class="shell">
   <header class="chrome">
-    <div class="chrome-mark brand-glyph" aria-hidden="true"></div>
-    <span class="chrome-wordmark">סייר מקומי</span>
-    <div class="search-field chrome-search">
-      <input id="search" type="search" placeholder="חיפוש…" autocomplete="off" disabled aria-label="חיפוש">
+    <div class="chrome-leading">
+      <div class="search-field chrome-search">
+        <input id="search" type="search" placeholder="חיפוש…" autocomplete="off" disabled aria-label="חיפוש">
+      </div>
+    </div>
+    <div class="chrome-brand">
+      <div class="chrome-mark brand-glyph" aria-hidden="true"></div>
+      <span class="chrome-wordmark">סייר מקומי</span>
+      <span class="label-latin chrome-tag">LOCAL</span>
     </div>
     <div class="chrome-end">
-      <button id="btnPick" class="ctrl ctrl--accent" type="button" title="בחירת תיקייה"><span class="lbl">פתיחת תיקייה</span></button>
+      <button id="btnPick" class="ctrl ctrl--accent ctrl--glass" type="button" title="בחירת תיקייה"><span class="lbl">פתיחת תיקייה</span></button>
       <button id="btnTheme" class="ctrl ctrl--icon" type="button" title="מצב כהה (D)" aria-pressed="false" aria-label="ערכת נושא"></button>
     </div>
   </header>
 
   <section id="welcome" class="landing">
+    <div class="stitch-scene stitch-scene--hero" aria-hidden="true">
+      <svg class="stitch-glyphs" viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="stitchLoopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#52c3fc" stop-opacity="0.9"/>
+            <stop offset="55%" stop-color="#715cd7"/>
+            <stop offset="100%" stop-color="#ff68f7" stop-opacity="0.85"/>
+          </linearGradient>
+        </defs>
+        <circle class="glyph-ring" cx="220" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
+        <circle class="glyph-ring" cx="580" cy="300" r="118" fill="none" stroke="currentColor" stroke-width="26"/>
+        <path d="M338 300 C420 180 520 220 462 300" fill="none" stroke="url(#stitchLoopGrad)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="338" cy="300" r="6" fill="#141316" class="glyph-node"/>
+        <circle cx="462" cy="300" r="6" fill="#715cd7" class="glyph-node"/>
+        <text x="450" y="130" text-anchor="middle" class="glyph-watermark" font-size="128" font-weight="300">LOOP</text>
+      </svg>
+    </div>
     <div class="landing-inner">
+      <p class="label-latin landing-kicker">LOCAL FILES</p>
       <span class="ui-icon xl" id="welcomeMark" aria-hidden="true"></span>
-      <h1 class="landing-title">קבצים מהמחשב,<br>בלי שרת ובלי העלאה</h1>
+      <h1 class="landing-title display-title">קבצים מהמחשב,<br>בלי שרת ובלי העלאה</h1>
       <p class="landing-sub">טבלת תיעוד, גלריה, תצוגה מקדימה וייצוא HTML או תמונה — הכל בדפדפן.</p>
-      <button id="btnPickWelcome" class="ctrl ctrl--accent ctrl--lg" type="button">בחר תיקייה</button>
+      <button id="btnPickWelcome" class="ctrl ctrl--accent ctrl--lg ctrl--glass" type="button">בחר תיקייה</button>
       <div id="welcomeNotice" class="landing-notice" hidden></div>
       <div id="welcomeRecent" class="landing-recents"></div>
     </div>
@@ -26,8 +49,24 @@
 
   <div id="app" class="explorer" hidden>
     <header class="folder-hero">
+      <div class="stitch-scene stitch-scene--folder" aria-hidden="true">
+        <svg class="stitch-glyphs stitch-glyphs--compact" viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <defs>
+            <linearGradient id="stitchLoopGradSm" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#52c3fc"/>
+              <stop offset="100%" stop-color="#ab94ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="glyph-ring" cx="160" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
+          <circle class="glyph-ring" cx="420" cy="120" r="72" fill="none" stroke="currentColor" stroke-width="16"/>
+          <path d="M232 120 H348" stroke="url(#stitchLoopGradSm)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="232" cy="120" r="4.5" fill="#141316" class="glyph-node"/>
+          <circle cx="348" cy="120" r="4.5" fill="#715cd7" class="glyph-node"/>
+        </svg>
+      </div>
+      <p id="folderKicker" class="label-latin hero-kicker" dir="ltr" lang="en">LOCAL FILES</p>
       <nav id="crumbs" class="path-trail" aria-label="נתיב"></nav>
-      <h1 id="folderHeroTitle" class="folder-title"></h1>
+      <h1 id="folderHeroTitle" class="folder-title display-title"></h1>
       <div id="stats" class="folder-metrics"></div>
       <section id="folderStatsPanel" class="folder-breakdown" hidden>
         <div id="folderStats" class="breakdown-chips"></div>
@@ -73,7 +112,9 @@
     <div id="subdirs" class="subdir-rail"></div>
 
     <div id="fallbackInfo" class="fallback-banner" hidden>
-      <span>מצב גיבוי — קריאה בלבד. לרענון בחרו את התיקייה מחדש.</span>
+      <span class="fallback-dot" aria-hidden="true"></span>
+      <span class="label-latin fallback-tag">READ ONLY</span>
+      <span class="fallback-msg">מצב גיבוי — קריאה בלבד. לרענון בחרו את התיקייה מחדש.</span>
     </div>
 
     <div id="recent" class="recent-rail"></div>
@@ -104,12 +145,13 @@
     <div class="export-shell" role="dialog" aria-labelledby="exportTitle">
       <button id="expClose" class="ctrl ctrl--icon ctrl--ghost export-close" type="button" aria-label="סגירה"></button>
       <div class="export-head">
-        <h2 id="exportTitle">ייצוא תיעוד</h2>
+        <p class="label-latin export-kicker">EXPORT · LIVE PREVIEW</p>
+        <h2 id="exportTitle" class="display-title display-title--sm">ייצוא תיעוד</h2>
         <p class="export-subtitle">תצוגה מקדימה חיה · ללא CDN</p>
       </div>
       <div class="export-body">
         <div class="export-preview-wrap">
-          <div class="export-preview-label">תצוגה מקדימה</div>
+          <div class="export-preview-label"><span class="label-latin export-preview-kicker">PREVIEW</span><span class="export-preview-he">תצוגה מקדימה</span></div>
           <iframe id="expPreview" title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>
         </div>
         <aside class="export-settings">
