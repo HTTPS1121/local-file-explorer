@@ -524,6 +524,15 @@ function renderAll() {
   $('#btnUp').disabled = state.path.length === 0;
 }
 
+function folderKickerLatin(parts) {
+  if (!parts.length) return 'LOCAL FILES';
+  const allAscii = parts.every((p) => /^[\x20-\x7E]+$/.test(p));
+  if (allAscii) return '/' + parts.join('/');
+  const depth = Math.max(0, parts.length - 1);
+  if (depth === 0) return 'LOCAL · ROOT';
+  return `LOCAL · ${depth} LEVEL${depth === 1 ? '' : 'S'}`;
+}
+
 function renderCrumbs() {
   const c = $('#crumbs');
   c.replaceChildren();
@@ -531,10 +540,15 @@ function renderCrumbs() {
   const title = parts[parts.length - 1] || '';
   const hero = $('#folderHeroTitle');
   if (hero) hero.replaceChildren(bdiAuto(title));
+  const kicker = $('#folderKicker');
+  if (kicker) kicker.textContent = folderKickerLatin(parts);
   parts.forEach((name, i) => {
-    if (i > 0) c.append(el('span', { class: 'sep', text: '/' }));
+    if (i > 0) c.append(el('span', { class: 'trail-connector', 'aria-hidden': 'true' }));
     const label = el('span', { class: 'crumb-text' }, bdiAuto(name));
-    const b = el('button', { class: i === parts.length - 1 ? 'current' : '', onclick: () => navigateTo(state.path.slice(0, i)) }, label);
+    const b = el('button', {
+      class: i === parts.length - 1 ? 'current trail-node' : 'trail-node',
+      onclick: () => navigateTo(state.path.slice(0, i)),
+    }, label);
     c.append(b);
   });
 }
@@ -679,7 +693,7 @@ function appendListRow(tbody, e, index, list) {
 }
 
 function renderList(list) {
-  const table = el('table', { class: 'list' });
+  const table = el('table', { class: 'list list--enter' });
   const thead = el('thead', {}, el('tr', {},
     headerCell('שם', 'name'),
     headerCell('גודל', 'size', 'col-size'),

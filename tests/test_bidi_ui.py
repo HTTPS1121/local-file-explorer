@@ -133,6 +133,42 @@ async def main():
         dir_attr = await nm.evaluate("(el) => el.closest('bdi')?.getAttribute('dir') || el.dir")
         check("bidi: name bdi uses dir=auto", dir_attr == "auto", dir_attr)
 
+        def ls_ok(ls):
+            try:
+                return abs(float(ls.replace("px", ""))) < 0.01
+            except (ValueError, AttributeError):
+                return ls in ("normal", "0px")
+
+        for sel, label in [
+            (".chrome-wordmark", "chrome wordmark"),
+            (".list th", "list th"),
+            (".folder-title", "folder title"),
+        ]:
+            ls = await page.evaluate(
+                """(s) => {
+                  const el = document.querySelector(s);
+                  return el ? getComputedStyle(el).letterSpacing : null;
+                }""",
+                sel,
+            )
+            check(f"bidi: {label} letter-spacing normal", ls_ok(ls), ls)
+
+        await page.click("#btnExport")
+        await page.wait_for_selector("#exportOverlay:not([hidden])")
+        for sel, label in [
+            (".export-preview-label", "export preview label"),
+            ("#expContentTypesSection h3", "export section h3 תוכן"),
+            (".exp-advanced-body .subhead", "export subhead"),
+        ]:
+            ls = await page.evaluate(
+                """(s) => {
+                  const el = document.querySelector(s);
+                  return el ? getComputedStyle(el).letterSpacing : null;
+                }""",
+                sel,
+            )
+            check(f"bidi: {label} letter-spacing normal", ls_ok(ls), ls)
+
         await b.close()
 
     passed = sum(1 for _, ok, _ in results if ok)
