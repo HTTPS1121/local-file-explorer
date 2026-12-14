@@ -134,7 +134,8 @@ async def run_mode(p, url, label, disable_fs=False, browser_name='chromium'):
     await page.click('#btnExport')
     await page.wait_for_selector('#exportOverlay:not([hidden])')
     await page.screenshot(path=f'{BASE}/tests/shot_export_dialog_{label}.png')
-    await page.check('input[name="expMode"][value="both"]')
+    await page.click('#expLayoutGroup .seg[data-mode="both"]')
+    await page.locator('#expAdvanced').evaluate('el => el.open = true')
     await page.check('#expRecursive')
     # duration is always computed for mp3/mp4 now
     async with page.expect_download() as dl:

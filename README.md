@@ -23,7 +23,14 @@
 
 בחירה מרובה: Ctrl+לחיצה, Shift+לחיצה לטווח.
 
-## מבנה
+## מבנה (ענף rebuild)
+
+- `index.html` — ארטיפקט יחיד לפריסה (נבנה מ-`rebuild/`)
+- `rebuild/` — מקור העיצוב החדש (`template.html`, `styles.css`, `src/app.js`)
+- `scripts/build-index.mjs` — `node scripts/build-index.mjs`
+- `docs/rebuild/` — צילומי מסך לגרסה החדשה (1280 ורוחב צר)
+
+## מבנה (כללי)
 
 - `index.html` האתר
 - `docs/compare/` השוואת ייצוא ישן/חדש

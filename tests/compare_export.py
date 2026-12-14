@@ -10,7 +10,21 @@ except OSError:
     pass
 async def export(page, scope='all'):
     await page.click('#btnExport'); await page.wait_for_selector('#exportOverlay:not([hidden])')
-    await page.check(f'input[name="expScope"][value="{scope}"]')
+    await page.evaluate(
+        """(scope) => {
+          document.querySelectorAll('input[name="expScope"]').forEach((r) => { r.checked = r.value === scope; });
+          if (scope === 'audio' || scope === 'video') {
+            document.querySelectorAll('.exp-content-ct').forEach((c) => { c.checked = c.value === scope; });
+            document.querySelectorAll('.exp-content-chip').forEach((btn) => {
+              const id = {audio:'Audio',video:'Video',other:'Other'}[btn.dataset.bucket];
+              const cb = document.getElementById('expCt' + id);
+              btn.classList.toggle('active', cb && cb.checked);
+            });
+          }
+        }""",
+        scope,
+    )
+    await page.wait_for_timeout(400)
     async with page.expect_download() as dl:
         await page.click('#expGo')
     d = await dl.value
